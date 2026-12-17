@@ -107,6 +107,7 @@ export const airJordan6ReviewContent: SingleShoeReviewContent = {
     'The original Air Jordan 6 featured a neoprene inner sleeve designed to provide a close fit around the foot. Visible Air cushioning and translucent sections of the rubber outsole complete the design.',
     'The original 1991 collection included five colorways: Black/Infrared, White/Infrared, Carmine, Sport Blue and Maroon. Subsequent retro releases and collaborations have introduced additional interpretations.',
     'For example, the 2026 Infrared “Salesman” edition revisits an unreleased 1999 sample, featuring extended Infrared detailing across the midsole. This demonstrates how Jordan Brand continues to draw from the model’s design history while developing new releases.',
+    'Read more from [Nike’s official Air Jordan 6 archive](https://www.nike.com/jordan/air-jordan-6) and the [2026 Infrared “Salesman” announcement](https://about.nike.com/en/newsroom/releases/air-jordan-6-infrared-salesman-official-images).',
   ],
   specificationNote: 'Specifications describe the original design and may differ between current retro editions. Confirm details against the exact release.',
   sections: [
@@ -115,7 +116,7 @@ export const airJordan6ReviewContent: SingleShoeReviewContent = {
       title: 'Fit and sizing',
       paragraphs: [
         'Air Jordan 6 sizing deserves attention, particularly when ordering online. Rather than assuming every retro release fits identically, consider the specific edition and your usual Nike or Jordan size.',
-        'Nike’s current Air Jordan 6 product listings provide size selection and a size guide, but fit feedback can still vary between wearers. Some buyers report a comfortable true-to-size fit, while others prefer a slightly different fit depending on their foot width and personal preference.',
+        'See [Nike’s Air Jordan 6 sizing and product information](https://www.nike.com/t/air-jordan-6-retro-white-infrared-mens-shoes-mVJLdEz6/CT8529-105). Nike’s current listings provide size selection and a size guide, but fit feedback can still vary between wearers. Some buyers report a comfortable true-to-size fit, while others prefer a slightly different fit depending on their foot width and personal preference.',
         'If you have wider feet, pay particular attention to the forefoot and toe area. A secure heel fit should not come at the expense of uncomfortable pressure around your toes.',
         'Our recommendation is to start with your measured Nike size, check the exact product’s size guide and read reviews for the same release. Where possible, buy from a retailer with a reasonable return or exchange policy.',
       ],
@@ -171,7 +172,7 @@ export const airJordan6ReviewContent: SingleShoeReviewContent = {
     { label: 'Air Jordan 6 Infrared “Salesman” announcement', url: 'https://about.nike.com/en/newsroom/releases/air-jordan-6-infrared-salesman-official-images' },
     { label: 'Nike Air Jordan 6 Retro product and sizing information', url: 'https://www.nike.com/t/air-jordan-6-retro-white-infrared-mens-shoes-mVJLdEz6/CT8529-105' },
   ],
-  alternativesIntro: 'The Air Jordan 6 is not the only classic Jordan silhouette worth considering. The Air Jordan 4 and Air Jordan 5 offer different interpretations of Tinker Hatfield’s basketball-inspired design language, while the Air Jordan 7 provides another distinctive option from the same era.',
+  alternativesIntro: 'The Air Jordan 6 is not the only classic Jordan silhouette worth considering. The Air Jordan 4 and Air Jordan 5 offer different interpretations of Tinker Hatfield’s basketball-inspired design language, while the Air Jordan 7 provides another distinctive option from the same era. Explore the [Jordan Brand reviews](/brands/jordan) or browse the [sneakers category](/sneakers).',
   alternativesCaption: 'Compare classic Jordan Brand silhouettes by design, profile, history and intended style.',
   alternatives: [
     {
