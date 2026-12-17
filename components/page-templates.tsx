@@ -18,7 +18,8 @@ import { EditorialArticleBody } from '@/components/editorial-article-body'
 import { ReviewGuideTemplate, SpecsTable } from '@/components/review-guide-template'
 import { getBestGuideArticle } from '@/lib/best-guide-article'
 import { BestGuidePostPage } from '@/components/best-guide-post'
-import { NikePegasusPlusReview } from '@/components/nike-pegasus-plus-review'
+import { SingleShoeReview } from '@/components/single-shoe-review'
+import { singleShoeReviewContentBySlug } from '@/data/nike-pegasus-plus-review'
 
 const pageClass = 'mx-auto max-w-7xl px-5 py-12 sm:py-16 lg:px-8'
 
@@ -58,7 +59,8 @@ export function GuidePage({ guide }: { guide: Guide }) {
 }
 
 export function ReviewPage({ product }: { product: Product }) {
-  if (product.slug === 'nike-pegasus-plus') return <NikePegasusPlusReview product={product} />
+  const singleShoeReview = singleShoeReviewContentBySlug[product.slug]
+  if (singleShoeReview) return <SingleShoeReview product={product} review={singleShoeReview} />
 
   const author = product.author || 'SOLEMART Editorial Team'
   const reviewedBy = product.reviewedBy || 'Footwear Research Desk'

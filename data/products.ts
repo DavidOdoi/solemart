@@ -26,8 +26,25 @@ export type Product = {
   affiliateUrl?: string
   asin?: string
   brand?: string
+  brandSlug?: string
+  category?: string
+  categorySlug?: string
   model?: string
+  weight?: { value: number; unitCode: string }
+  retailers?: RetailerLink[]
+  gallery?: ProductGalleryImage[]
   verificationStatus?: string
+}
+
+export type RetailerLink = {
+  label: string
+  url: string
+}
+
+export type ProductGalleryImage = {
+  src: string
+  alt: string
+  label: string
 }
 
 const imageBase = 'https://images.unsplash.com/'
@@ -123,10 +140,13 @@ export const products: Product[] = [
       'Premium price compared to the standard Pegasus',
     ],
     specs: [
+      { label: 'Brand', value: 'Nike' },
+      { label: 'Model', value: 'Pegasus Plus' },
       { label: 'Category', value: 'Road running' },
       { label: 'Midsole', value: 'ZoomX (full-length)' },
       { label: 'Upper', value: 'Flyknit' },
       { label: 'Support', value: 'Neutral' },
+      { label: 'Carbon plate', value: 'No' },
       { label: 'Heel drop', value: '10 mm' },
       { label: 'Weight', value: 'Approx. 245 g (men’s US 10)' },
     ],
@@ -137,7 +157,22 @@ export const products: Product[] = [
     ],
     affiliateUrl: 'https://www.amazon.com/s?k=Nike+Pegasus+Plus',
     brand: 'Nike',
+    brandSlug: 'nike',
+    category: 'Road running shoes',
+    categorySlug: 'running-shoes',
     model: 'Pegasus Plus',
+    weight: { value: 245, unitCode: 'GRM' },
+    retailers: [
+      { label: 'Check Price on Amazon', url: 'https://www.amazon.com/s?k=Nike+Pegasus+Plus' },
+      { label: 'Check Price at Nike', url: 'https://www.nike.com/ca/t/pegasus-plus-mens-road-running-shoes-va4VfsI7/FQ7262-002' },
+    ],
+    gallery: [
+      {
+        src: '/articles/replace-running-shoes.png',
+        alt: 'Illustrative navy running shoe shown in side profile beside its outsole',
+        label: 'Illustrative side profile',
+      },
+    ],
     verificationStatus: 'Research-based review; not independently wear-tested',
   },
 ]

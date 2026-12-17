@@ -1,8 +1,57 @@
-export const nikePegasusPlusReviewContent = {
+import type { RetailerLink } from '@/data/products'
+
+export type ShoeReviewSection = {
+  id: string
+  title: string
+  paragraphs: string[]
+  bullets?: string[]
+}
+
+export type ShoeReviewAlternative = {
+  brand: string
+  name: string
+  cushioning: string
+  ride: string
+  considerFor: string
+  search: string
+  reviewSlug?: string
+  retailers: RetailerLink[]
+}
+
+export type SingleShoeReviewContent = {
+  title: string
+  description: string
+  datePublished: string
+  updatedAt: string
+  disclosure: string
+  ctaDisclosure: string
+  overview: string
+  stats: { value: string; label: string }[]
+  quickSpecs: { label: string; value: string }[]
+  highlights: { label: string; summary: string; detail: string; href: string }[]
+  verdict: string
+  pros: string[]
+  cons: string[]
+  construction: string[]
+  quote: string
+  specificationNote: string
+  sections: ShoeReviewSection[]
+  researchNote: string
+  sources: { label: string; url: string }[]
+  alternativesIntro: string
+  alternatives: ShoeReviewAlternative[]
+  faqs: { question: string; answer: string }[]
+  closingTitle: string
+  closing: string
+}
+
+export const nikePegasusPlusReviewContent: SingleShoeReviewContent = {
   title: 'Nike Pegasus Plus Review: A Lightweight Trainer with ZoomX Performance',
   description: 'Nike’s lightweight daily trainer brings full-length ZoomX foam and a breathable Flyknit upper to everyday road runs. Here’s how its fit, ride, and premium positioning stack up.',
+  datePublished: '2026-12-15',
   updatedAt: '2026-12-15',
   disclosure: 'Affiliate disclosure: SoleMart may earn a commission from qualifying purchases at no extra cost to you. Current Amazon buttons use plain, non-affiliate links.',
+  ctaDisclosure: 'Prices and availability may change. Check the seller, size, color, and return policy before ordering.',
   overview: 'A light, energetic road trainer that pairs full-length ZoomX foam with a breathable Flyknit upper for runners who want one shoe for steady miles and sharper efforts.',
   stats: [
     { value: '≈245 g', label: 'Weight / US 10' },
@@ -16,9 +65,9 @@ export const nikePegasusPlusReviewContent = {
     { label: 'Support', value: 'Neutral' },
   ],
   highlights: [
-    { label: 'Fit', summary: 'Close & secure', detail: 'Snug midfoot; tapered toe box.' },
-    { label: 'Cushioning', summary: 'Light & responsive', detail: 'Full-length ZoomX, not maximum cushioning.' },
-    { label: 'Ride', summary: 'Daily to uptempo', detail: 'Flexible, neutral road-running platform.' },
+    { label: 'Fit', summary: 'Close & secure', detail: 'Snug midfoot; tapered toe box.', href: '#fit-and-sizing' },
+    { label: 'Cushioning', summary: 'Light & responsive', detail: 'Full-length ZoomX, not maximum cushioning.', href: '#comfort-and-cushioning' },
+    { label: 'Ride', summary: 'Daily to uptempo', detail: 'Flexible, neutral road-running platform.', href: '#daily-performance' },
   ],
   verdict: 'The Nike Pegasus Plus is a compelling lightweight trainer for neutral runners who want everyday mileage to feel a little more energetic. Its full-length ZoomX midsole and breathable Flyknit upper make it faster-feeling than the standard Pegasus, but the close fit, neutral platform, and premium positioning mean it will not suit every runner.',
   pros: [
@@ -95,6 +144,7 @@ export const nikePegasusPlusReviewContent = {
     { label: 'Doctors of Running review', url: 'https://www.doctorsofrunning.com/nike-pegasus-plus-review-2024/' },
     { label: 'RunRepeat lab review', url: 'https://runrepeat.com/nike-pegasus-plus' },
   ],
+  alternativesIntro: 'Three lightweight daily trainers with different priorities: familiar versatility, a firmer performance feel, or flexible FuelCell cushioning.',
   alternatives: [
     {
       brand: 'Nike',
@@ -103,6 +153,8 @@ export const nikePegasusPlusReviewContent = {
       ride: 'The steadier, more traditional daily trainer with ReactX foam and dual Air Zoom units.',
       considerFor: 'Steady daily mileage',
       search: 'Nike Pegasus 41',
+      reviewSlug: 'nike-pegasus-41',
+      retailers: [{ label: 'Check Amazon', url: 'https://www.amazon.com/s?k=Nike+Pegasus+41' }],
     },
     {
       brand: 'Hoka',
@@ -111,6 +163,8 @@ export const nikePegasusPlusReviewContent = {
       ride: 'A light, firmer-feeling option for runners who prioritize quick daily miles and workouts.',
       considerFor: 'Quick miles & workouts',
       search: 'Hoka Mach 6',
+      reviewSlug: 'hoka-mach-6',
+      retailers: [{ label: 'Check Amazon', url: 'https://www.amazon.com/s?k=Hoka+Mach+6' }],
     },
     {
       brand: 'New Balance',
@@ -119,6 +173,8 @@ export const nikePegasusPlusReviewContent = {
       ride: 'A flexible, fun alternative with lively FuelCell cushioning and a less structured feel.',
       considerFor: 'A lively, flexible ride',
       search: 'New Balance Rebel v4',
+      reviewSlug: 'new-balance-fuelcell-rebel-v4',
+      retailers: [{ label: 'Check Amazon', url: 'https://www.amazon.com/s?k=New+Balance+Rebel+v4' }],
     },
   ],
   faqs: [
@@ -137,4 +193,8 @@ export const nikePegasusPlusReviewContent = {
   ],
   closingTitle: 'A lighter way to handle the daily miles.',
   closing: 'If a responsive, neutral trainer fits your running, the Pegasus Plus deserves a place on your shortlist. Compare current prices and available sizes before you buy.',
+} as const
+
+export const singleShoeReviewContentBySlug: Partial<Record<string, SingleShoeReviewContent>> = {
+  'nike-pegasus-plus': nikePegasusPlusReviewContent,
 } as const

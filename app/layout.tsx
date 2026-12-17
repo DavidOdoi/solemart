@@ -5,6 +5,7 @@ import './globals.css'
 import './best-guide.css'
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://thesolemart.com'),
   title: {
     default: 'SOLEMART Ã¢â‚¬â€ Find the Best Shoes Before You Buy',
     template: '%s | SOLEMART',

@@ -97,26 +97,26 @@ export function SiteFooter() {
           <nav aria-label="About SOLEMART" className="flex flex-col items-start gap-3 text-base text-[#d1d1d1]">
             <Link href="/" aria-label="SOLEMART home" className="mb-2 block w-[240px] max-w-full rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e86d35]"><BrandLogo inverted className="w-full" /></Link>
             <p className="mb-2 max-w-xs text-sm leading-6 text-[#d1d1d1]">Better shoes start with better research. Find a pair that fits your life and your budget.</p>
-            <h2 className="mb-1 text-lg font-bold text-white">About SOLEMART</h2>
+            <p className="mb-1 text-lg font-bold text-white">About SOLEMART</p>
             <Link href="/about" className="hover:text-[#e86d35]">Who we are</Link>
             <Link href="/blog" className="hover:text-[#e86d35]">Our shoe advice</Link>
             <Link href="/contact" className="hover:text-[#e86d35]">Contact</Link>
           </nav>
           <nav aria-label="Research your next pair" className="flex flex-col items-start gap-3 text-base text-[#d1d1d1]">
-            <h2 className="mb-1 text-lg font-bold text-white">Research your next pair</h2>
+            <p className="mb-1 text-lg font-bold text-white">Research your next pair</p>
             <Link href="/best-shoes/best-shoes-for-standing-all-day" className="hover:text-[#e86d35]">Buying guides</Link>
             <Link href="/comparisons/on-cloud-5-vs-brooks-ghost-15" className="hover:text-[#e86d35]">Shoe comparisons</Link>
             <Link href="/reviews/brooks-ghost-15" className="hover:text-[#e86d35]">Shoe reviews</Link>
           </nav>
           <nav aria-label="Explore shoe categories" className="flex flex-col items-start gap-3 text-base text-[#d1d1d1]">
-            <h2 className="mb-1 text-lg font-bold text-white">Explore shoes</h2>
+            <p className="mb-1 text-lg font-bold text-white">Explore shoes</p>
             <Link href="/walking-shoes" className="hover:text-[#e86d35]">Walking shoes</Link>
             <Link href="/running-shoes" className="hover:text-[#e86d35]">Running shoes</Link>
             <Link href="/work-boots" className="hover:text-[#e86d35]">Work boots</Link>
             <Link href="/deals" className="hover:text-[#e86d35]">Price checks</Link>
           </nav>
           <nav aria-label="Trust and company policies" className="flex flex-col items-start gap-3 text-base text-[#d1d1d1]">
-            <h2 className="mb-1 text-lg font-bold text-white">Trust & policies</h2>
+            <p className="mb-1 text-lg font-bold text-white">Trust & policies</p>
             <Link href="/how-we-review" className="hover:text-[#e86d35]">How we review shoes</Link>
             <Link href="/editorial-policy" className="hover:text-[#e86d35]">Editorial policy</Link>
             <Link href="/affiliate-disclosure" className="hover:text-[#e86d35]">Affiliate disclosure</Link>
