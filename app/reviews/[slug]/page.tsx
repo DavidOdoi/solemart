@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { products } from '@/data/products'
-import { singleShoeReviewContentBySlug } from '@/data/nike-pegasus-plus-review'
+import { singleShoeReviewContentBySlug } from '@/data/single-shoe-reviews'
 import { getProduct } from '@/lib/content'
 import { ReviewPage } from '@/components/page-templates'
 

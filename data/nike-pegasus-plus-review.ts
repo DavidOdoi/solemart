@@ -1,49 +1,4 @@
-import type { RetailerLink } from '@/data/products'
-
-export type ShoeReviewSection = {
-  id: string
-  title: string
-  paragraphs: string[]
-  bullets?: string[]
-}
-
-export type ShoeReviewAlternative = {
-  brand: string
-  name: string
-  cushioning: string
-  ride: string
-  considerFor: string
-  search: string
-  reviewSlug?: string
-  retailers: RetailerLink[]
-}
-
-export type SingleShoeReviewContent = {
-  title: string
-  description: string
-  datePublished: string
-  updatedAt: string
-  disclosure: string
-  ctaDisclosure: string
-  overview: string
-  stats: { value: string; label: string }[]
-  quickSpecs: { label: string; value: string }[]
-  highlights: { label: string; summary: string; detail: string; href: string }[]
-  verdict: string
-  pros: string[]
-  cons: string[]
-  construction: string[]
-  quote: string
-  specificationNote: string
-  sections: ShoeReviewSection[]
-  researchNote: string
-  sources: { label: string; url: string }[]
-  alternativesIntro: string
-  alternatives: ShoeReviewAlternative[]
-  faqs: { question: string; answer: string }[]
-  closingTitle: string
-  closing: string
-}
+import type { SingleShoeReviewContent } from '@/data/single-shoe-review'
 
 export const nikePegasusPlusReviewContent: SingleShoeReviewContent = {
   title: 'Nike Pegasus Plus Review: A Lightweight Trainer with ZoomX Performance',
@@ -193,8 +148,4 @@ export const nikePegasusPlusReviewContent: SingleShoeReviewContent = {
   ],
   closingTitle: 'A lighter way to handle the daily miles.',
   closing: 'If a responsive, neutral trainer fits your running, the Pegasus Plus deserves a place on your shortlist. Compare current prices and available sizes before you buy.',
-} as const
-
-export const singleShoeReviewContentBySlug: Partial<Record<string, SingleShoeReviewContent>> = {
-  'nike-pegasus-plus': nikePegasusPlusReviewContent,
 } as const

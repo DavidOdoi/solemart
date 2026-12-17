@@ -19,7 +19,7 @@ import { ReviewGuideTemplate, SpecsTable } from '@/components/review-guide-templ
 import { getBestGuideArticle } from '@/lib/best-guide-article'
 import { BestGuidePostPage } from '@/components/best-guide-post'
 import { SingleShoeReview } from '@/components/single-shoe-review'
-import { singleShoeReviewContentBySlug } from '@/data/nike-pegasus-plus-review'
+import { singleShoeReviewContentBySlug } from '@/data/single-shoe-reviews'
 
 const pageClass = 'mx-auto max-w-7xl px-5 py-12 sm:py-16 lg:px-8'
 

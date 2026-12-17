@@ -13,7 +13,6 @@ import type { Product } from '@/data/products'
 import type { Comparison } from '@/data/comparisons'
 import { categories } from '@/data/categories'
 import { guides } from '@/data/guides'
-import { affiliateUrl } from '@/lib/content'
 import { BrandsMenu } from '@/components/brands-menu'
 import { ReadingProgress } from '@/components/reading-progress'
 import { BrandLogo } from '@/components/brand-logo'
@@ -180,10 +179,13 @@ export function GuideCard({ guide }: { guide: Guide }) {
 }
 
 export function ProductCard({ product }: { product: Product }) {
+  const retailer = product.retailers?.[0] || (product.affiliateUrl
+    ? { label: 'Check Price on Amazon', url: product.affiliateUrl, sponsored: true }
+    : undefined)
   return (
     <article className="group min-w-0 rounded-2xl border border-[#e5e4df] bg-white p-3 transition hover:-translate-y-1 hover:shadow-xl hover:shadow-black/5">
       <Link href={`/reviews/${product.slug}`} className="relative block overflow-hidden rounded-xl bg-[#f0eee9]">
-        <span className="absolute left-3 top-3 z-10 rounded-full bg-white/95 px-2.5 py-1.5 text-xs font-bold">SAMPLE PROFILE</span>
+        <span className="absolute left-3 top-3 z-10 rounded-full bg-white/95 px-2.5 py-1.5 text-xs font-bold">{product.badge || 'SAMPLE PROFILE'}</span>
         <Image src={product.image} alt={product.imageAlt} width={900} height={900} sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw" className="aspect-square w-full object-cover mix-blend-multiply transition duration-500 group-hover:scale-105" />
       </Link>
       <div className="p-2 pt-4">
@@ -192,10 +194,10 @@ export function ProductCard({ product }: { product: Product }) {
         <ul className="mt-4 flex flex-col gap-2 text-sm leading-6 text-[#4f4e49]">
           {product.pros.slice(0, 3).map((pro) => <li key={pro} className="flex items-start gap-2"><Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-[#46705e]" />{pro}</li>)}
         </ul>
-        <div className="mt-5 flex flex-col gap-2">
-          <a href={affiliateUrl} target="_blank" rel="sponsored nofollow noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#e86d35] px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-[#d95d28]">Check Price on Amazon <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
+        {retailer && <div className="mt-5 flex flex-col gap-2">
+          <a href={retailer.url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#e86d35] px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-[#d95d28]">{retailer.label} <ArrowRight aria-hidden="true" className="size-4 shrink-0" /></a>
           <Link href={`/reviews/${product.slug}`} className="text-center text-sm font-semibold text-[#4f4e49] hover:text-[#e86d35]">Read Full Review</Link>
-        </div>
+        </div>}
       </div>
     </article>
   )

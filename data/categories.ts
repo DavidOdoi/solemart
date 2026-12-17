@@ -58,7 +58,7 @@ export const categories: Category[] = [
     imageAlt: 'Classic everyday sneakers',
     intro: 'Find everyday sneakers by comparing fit, materials, care instructions, and how you plan to wear them.',
     guideSlugs: ['best-budget-sneakers', 'best-walking-shoes-for-men'],
-    productSlugs: ['on-cloud-5', 'bradley-canvas'],
+    productSlugs: ['on-cloud-5', 'bradley-canvas', 'air-jordan-6'],
     comparisonSlugs: ['on-cloud-5-vs-brooks-ghost-15'],
     faqs: [{ question: 'What makes a sneaker comfortable for everyday wear?', answer: 'Comfort is personal. Start with a secure fit, room for your toes, and a style suited to your routine.' }],
   },
