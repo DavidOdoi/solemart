@@ -26,8 +26,21 @@ function RetailerButtons({ retailers }: { retailers: Product['retailers'] }) {
 
 function ReviewParagraphs({ text, className }: { text: string; className?: string }) {
   return text.split(/\n{2,}/).filter(Boolean).map((paragraph) => (
-    <p key={paragraph} className={className}>{paragraph}</p>
+    <p key={paragraph} className={className}><ReviewText text={paragraph} /></p>
   ))
+}
+
+function ReviewText({ text }: { text: string }) {
+  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g)
+  return parts.map((part, index) => {
+    const match = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/)
+    if (!match) return <span key={`${part}-${index}`}>{part}</span>
+    const [, label, href] = match
+    if (href.startsWith('/')) {
+      return <Link key={`${href}-${index}`} href={href} className="font-semibold text-[#46705e] underline decoration-[#46705e]/30 underline-offset-4 hover:decoration-[#46705e]">{label}</Link>
+    }
+    return <a key={`${href}-${index}`} href={href} target="_blank" rel="noopener noreferrer" className="font-semibold text-[#46705e] underline decoration-[#46705e]/30 underline-offset-4 hover:decoration-[#46705e]">{label}<ExternalLink aria-hidden="true" className="ml-1 inline size-3.5" /></a>
+  })
 }
 
 export function SingleShoeReview({ product, review }: { product: Product; review: SingleShoeReviewContent }) {
@@ -140,7 +153,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
         <div className="min-w-0 lg:pl-1">
           <Link href={brandHref} className="text-sm font-bold uppercase tracking-[0.14em] text-[#46705e] hover:underline">{brand}</Link>
           <div id="overview-title" className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{product.name}</div>
-          <p className="mt-4 text-base leading-7 text-[#555b54]">{review.overview}</p>
+          <p className="mt-4 text-base leading-7 text-[#555b54]"><ReviewText text={review.overview} /></p>
           <dl className="mt-6 grid grid-cols-3 border-y border-[#dfe2dc] py-4">
             {review.stats.map((stat) => (
               <div key={stat.label} className="border-r border-[#dfe2dc] px-3 first:pl-0 last:border-0">
@@ -233,7 +246,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">02 / Construction</p>
             <h2 className="mt-3 font-serif text-3xl">Product description</h2>
             <div className="mt-5 max-w-[65ch] space-y-4 text-base leading-7 text-[#555b54]">
-              {review.construction.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+              {review.construction.map((paragraph) => <p key={paragraph}><ReviewText text={paragraph} /></p>)}
             </div>
             {review.quote && <blockquote className="mt-6 border-l-2 border-[#46705e] pl-5 font-serif text-xl leading-7 text-[#30352f]">“{review.quote}”</blockquote>}
           </div>
@@ -265,7 +278,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
                 <h3 className="font-serif text-2xl leading-tight">{section.title}</h3>
               </div>
               <div className="max-w-[65ch] space-y-4 text-base leading-7 text-[#555b54]">
-                {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                {section.paragraphs.map((paragraph) => <p key={paragraph}><ReviewText text={paragraph} /></p>)}
                 {section.bullets && <ul className="space-y-2 pl-5">
                   {section.bullets.map((bullet) => <li key={bullet} className="list-disc marker:text-[#46705e]">{bullet}</li>)}
                 </ul>}
@@ -294,7 +307,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
           <header className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">04 / Compare</p>
             <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Compare with similar shoes</h2>
-            <p className="mt-4 text-base leading-7 text-[#555b54]">{review.alternativesIntro}</p>
+            <p className="mt-4 text-base leading-7 text-[#555b54]"><ReviewText text={review.alternativesIntro} /></p>
           </header>
           <div className="mt-7 overflow-x-auto border-t-2 border-[#20231f]" aria-label="Running shoe comparison">
             <table className="w-full min-w-[720px] table-fixed text-left text-sm">
