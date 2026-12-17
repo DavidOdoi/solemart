@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ArrowRight, Check, ChevronRight, ExternalLink } from 'lucide-react'
 import { products, type Product } from '@/data/products'
-import type { SingleShoeReviewContent } from '@/data/nike-pegasus-plus-review'
+import type { SingleShoeReviewContent } from '@/data/single-shoe-review'
 import { ProductReviewGallery } from '@/components/product-review-gallery'
 
 function RetailerButtons({ retailers }: { retailers: Product['retailers'] }) {
@@ -22,6 +22,12 @@ function RetailerButtons({ retailers }: { retailers: Product['retailers'] }) {
       ))}
     </div>
   )
+}
+
+function ReviewParagraphs({ text, className }: { text: string; className?: string }) {
+  return text.split(/\n{2,}/).filter(Boolean).map((paragraph) => (
+    <p key={paragraph} className={className}>{paragraph}</p>
+  ))
 }
 
 export function SingleShoeReview({ product, review }: { product: Product; review: SingleShoeReviewContent }) {
@@ -129,7 +135,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
       </div>
 
       <section id="overview" aria-labelledby="overview-title" className="mx-auto grid max-w-6xl scroll-mt-40 gap-7 px-5 pb-8 sm:px-8 sm:pb-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12">
-        <ProductReviewGallery images={gallery} sizes="(max-width: 1024px) 100vw, 58vw" caption="Illustrative image, not a product-specific photograph. Check the brand’s listing for current product photos and colorways." />
+        <ProductReviewGallery images={gallery} sizes="(max-width: 1024px) 100vw, 58vw" caption={product.galleryCaption} />
 
         <div className="min-w-0 lg:pl-1">
           <Link href={brandHref} className="text-sm font-bold uppercase tracking-[0.14em] text-[#46705e] hover:underline">{brand}</Link>
@@ -201,7 +207,9 @@ export function SingleShoeReview({ product, review }: { product: Product; review
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">01 / Assessment</p>
           <h2 id="verdict-title" className="mt-3 font-serif text-3xl sm:text-4xl">Our verdict</h2>
-          <p className="mt-4 text-base leading-7 text-[#555b54]">{review.verdict}</p>
+          <div className="mt-4 space-y-4 text-base leading-7 text-[#555b54]">
+            <ReviewParagraphs text={review.verdict} />
+          </div>
         </div>
         <div className="mt-7 grid gap-6 md:grid-cols-2">
           <article className="border-t-2 border-[#20231f] py-5">
@@ -227,7 +235,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
             <div className="mt-5 max-w-[65ch] space-y-4 text-base leading-7 text-[#555b54]">
               {review.construction.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
             </div>
-            <blockquote className="mt-6 border-l-2 border-[#46705e] pl-5 font-serif text-xl leading-7 text-[#30352f]">“{review.quote}”</blockquote>
+            {review.quote && <blockquote className="mt-6 border-l-2 border-[#46705e] pl-5 font-serif text-xl leading-7 text-[#30352f]">“{review.quote}”</blockquote>}
           </div>
           <div className="lg:pt-1">
             <h3 className="font-serif text-2xl">Technical specifications</h3>
@@ -247,7 +255,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
         <header className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">03 / Performance notes</p>
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl">In-depth review</h2>
-          <p className="mt-4 text-base leading-7 text-[#555b54]">Where the Pegasus Plus shines, where its compromises show, and how to decide whether its particular ride belongs in your rotation.</p>
+          <p className="mt-4 text-base leading-7 text-[#555b54]">{review.inDepthIntro || 'A closer look at how this shoe is designed, how it fits, and who may want to consider it.'}</p>
         </header>
         <div className="mt-7 border-t-2 border-[#20231f]">
           {review.sections.map((section, index) => (
@@ -268,7 +276,9 @@ export function SingleShoeReview({ product, review }: { product: Product; review
 
         <aside id="methodology" className="mt-8 scroll-mt-48 border-y border-[#dfe2dc] bg-[#f4f5f2] py-6">
           <h3 className="font-sans text-lg font-bold">How this review was researched</h3>
-          <p className="mt-3 max-w-4xl text-sm leading-6 text-[#555b54]">{review.researchNote}</p>
+          <div className="mt-3 max-w-4xl space-y-3 text-sm leading-6 text-[#555b54]">
+            <ReviewParagraphs text={review.researchNote} />
+          </div>
           <nav aria-label="Review sources" className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
             {review.sources.map((source) => (
               <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#46705e] underline decoration-[#46705e]/30 underline-offset-4 hover:decoration-[#46705e]">
@@ -288,7 +298,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
           </header>
           <div className="mt-7 overflow-x-auto border-t-2 border-[#20231f]" aria-label="Running shoe comparison">
             <table className="w-full min-w-[720px] table-fixed text-left text-sm">
-              <caption className="sr-only">Compare alternative daily running shoes by cushioning, ride, and buying preference.</caption>
+              <caption className="sr-only">{review.alternativesCaption || 'Compare alternative shoes by cushioning, ride, and buying preference.'}</caption>
               <thead>
                 <tr className="border-b border-[#dfe2dc]">
                   <th scope="col" className="w-[18%] py-4 pr-4 font-semibold text-[#686d66]">Compare</th>
@@ -305,13 +315,29 @@ export function SingleShoeReview({ product, review }: { product: Product; review
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#dfe2dc]">
-                <tr><th scope="row" className="py-4 pr-4 font-semibold">Cushioning</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4 text-[#555b54]">{item.cushioning}</td>)}</tr>
-                <tr><th scope="row" className="py-4 pr-4 font-semibold">Ride &amp; character</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4 leading-6 text-[#555b54]">{item.ride}</td>)}</tr>
-                <tr><th scope="row" className="py-4 pr-4 font-semibold">Consider for</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4 text-[#555b54]">{item.considerFor}</td>)}</tr>
+                {(review.alternativeRows || [
+                  { label: 'Cushioning', values: review.alternatives.map((item) => item.cushioning) },
+                  { label: 'Ride & character', values: review.alternatives.map((item) => item.ride) },
+                  { label: 'Consider for', values: review.alternatives.map((item) => item.considerFor) },
+                ]).map((row) => (
+                  <tr key={row.label}>
+                    <th scope="row" className="py-4 pr-4 font-semibold">{row.label}</th>
+                    {review.alternatives.map((item, index) => <td key={item.name} className="px-4 py-4 leading-6 text-[#555b54]">{row.values[index]}</td>)}
+                  </tr>
+                ))}
                 <tr><th scope="row" className="py-4 pr-4 font-semibold">Availability</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4"><div className="flex flex-col items-start gap-2">{item.retailers.map((retailer) => <a key={retailer.url} href={retailer.url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex items-center gap-2 text-xs font-bold underline underline-offset-4 hover:text-[#46705e]">{retailer.label}<ExternalLink aria-hidden="true" className="size-3.5" /></a>)}</div></td>)}</tr>
               </tbody>
             </table>
           </div>
+          {review.alternatives.some((item) => item.description) && (
+            <div className="mt-6 grid gap-5 md:grid-cols-3">
+              {review.alternatives.filter((item) => item.description).map((item) => (
+                <p key={item.name} className="text-sm leading-6 text-[#555b54]">
+                  <strong className="text-[#20231f]">{item.name}:</strong> {item.description}
+                </p>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -336,7 +362,9 @@ export function SingleShoeReview({ product, review }: { product: Product; review
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">The final word</p>
             <p className="mt-4 font-serif text-3xl">{review.closingTitle}</p>
-            <p className="mt-4 text-base leading-7 text-[#555b54]">{review.closing}</p>
+            <div className="mt-4 space-y-4 text-base leading-7 text-[#555b54]">
+              <ReviewParagraphs text={review.closing} />
+            </div>
             <div className="mt-6">
               <RetailerButtons retailers={retailers} />
               <p className="mt-3 text-xs leading-5 text-[#686d66]">{review.ctaDisclosure}</p>

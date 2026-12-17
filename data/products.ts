@@ -1,3 +1,5 @@
+import { airJordan6Product } from './air-jordan-6-review.ts'
+
 export type Product = {
   cmsManaged?: boolean
   reviewUrl?: string
@@ -33,12 +35,14 @@ export type Product = {
   weight?: { value: number; unitCode: string }
   retailers?: RetailerLink[]
   gallery?: ProductGalleryImage[]
+  galleryCaption?: string
   verificationStatus?: string
 }
 
 export type RetailerLink = {
   label: string
   url: string
+  sponsored?: boolean
 }
 
 export type ProductGalleryImage = {
@@ -173,6 +177,8 @@ export const products: Product[] = [
         label: 'Illustrative side profile',
       },
     ],
+    galleryCaption: 'Illustrative image, not a product-specific photograph. Check the brand’s listing for current product photos and colorways.',
     verificationStatus: 'Research-based review; not independently wear-tested',
   },
+  airJordan6Product,
 ]
