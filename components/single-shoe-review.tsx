@@ -1,25 +1,40 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Check, ChevronRight, ExternalLink } from 'lucide-react'
-import type { Product } from '@/data/products'
-import { nikePegasusPlusReviewContent as review } from '@/data/nike-pegasus-plus-review'
+import { products, type Product } from '@/data/products'
+import type { SingleShoeReviewContent } from '@/data/nike-pegasus-plus-review'
+import { ProductReviewGallery } from '@/components/product-review-gallery'
 
-const amazonUrl = 'https://www.amazon.com/s?k=Nike+Pegasus+Plus'
+function RetailerButtons({ retailers }: { retailers: Product['retailers'] }) {
+  if (!retailers?.length) return null
 
-function AmazonLink({ label = 'Check Price on Amazon' }: { label?: string }) {
   return (
-    <a
-      href={amazonUrl}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-md border border-[#20231f] bg-white px-6 py-3 text-sm font-bold text-[#20231f] transition hover:bg-[#20231f] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46705e]"
-    >
-      {label}<ExternalLink aria-hidden="true" className="size-4" />
-    </a>
+    <div className="flex flex-wrap gap-3">
+      {retailers.map((retailer, index) => (
+        <a
+          key={`${retailer.url}-${retailer.label}`}
+          href={retailer.url}
+          target="_blank"
+          rel="nofollow sponsored noopener"
+          className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-md border px-6 py-3 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46705e] ${index === 0 ? 'border-[#20231f] bg-[#20231f] text-white hover:bg-[#363a35]' : 'border-[#20231f] bg-white text-[#20231f] hover:bg-[#20231f] hover:text-white'}`}
+        >
+          {retailer.label}<ExternalLink aria-hidden="true" className="size-4" />
+        </a>
+      ))}
+    </div>
   )
 }
 
-export function NikePegasusPlusReview({ product }: { product: Product }) {
+export function SingleShoeReview({ product, review }: { product: Product; review: SingleShoeReviewContent }) {
+  const brand = product.brand || 'Brand'
+  const category = product.category || 'Shoes'
+  const categoryHref = `/${product.categorySlug || 'shoes'}`
+  const brandSlug = product.brandSlug || product.brand?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const brandHref = brandSlug ? `/brands/${brandSlug}` : '/brands'
+  const retailers = product.retailers || (product.affiliateUrl
+    ? [{ label: 'Check Price with retailer', url: product.affiliateUrl }]
+    : [])
+  const productUrl = `https://thesolemart.com/reviews/${encodeURIComponent(product.slug)}`
+  const gallery = product.gallery || [{ src: product.image, alt: product.imageAlt, label: `${product.name} product image` }]
   const updatedAt = new Date(`${review.updatedAt}T12:00:00Z`)
   const formattedDate = updatedAt.toLocaleDateString('en-US', {
     month: 'long',
@@ -28,21 +43,61 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
     timeZone: 'UTC',
   })
 
+  const absoluteImage = (image: string) => new URL(image, 'https://thesolemart.com').href
+  const listNotes = (notes: string[]) => ({
+    '@type': 'ItemList',
+    itemListElement: notes.map((name, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name,
+    })),
+  })
+
   const schema = {
     '@context': 'https://schema.org',
-    '@type': 'Review',
-    name: review.title,
-    dateModified: review.updatedAt,
-    author: { '@type': 'Organization', name: 'SoleMart Editorial Team' },
-    publisher: { '@type': 'Organization', name: 'SoleMart' },
-    itemReviewed: {
-      '@type': 'Product',
-      name: product.name,
-      brand: { '@type': 'Brand', name: 'Nike' },
-      category: 'Road running shoes',
-      material: 'Flyknit',
-    },
-    reviewBody: review.overview,
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${productUrl}#breadcrumb`,
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://thesolemart.com/' },
+          { '@type': 'ListItem', position: 2, name: category, item: new URL(categoryHref, 'https://thesolemart.com').href },
+          { '@type': 'ListItem', position: 3, name: brand, item: new URL(brandHref, 'https://thesolemart.com').href },
+          { '@type': 'ListItem', position: 4, name: `${product.name} Review`, item: productUrl },
+        ],
+      },
+      {
+        '@type': 'Product',
+        '@id': `${productUrl}#product`,
+        name: product.name,
+        brand: { '@type': 'Brand', name: brand },
+        image: gallery.map((image) => absoluteImage(image.src)),
+        description: review.description,
+        category,
+        weight: product.weight
+          ? { '@type': 'QuantitativeValue', value: product.weight.value, unitCode: product.weight.unitCode }
+          : undefined,
+        review: {
+          '@type': 'Review',
+          '@id': `${productUrl}#review`,
+          author: { '@type': 'Organization', name: 'SoleMart Editorial Team' },
+          datePublished: review.datePublished,
+          dateModified: review.updatedAt,
+          reviewBody: review.verdict,
+          positiveNotes: listNotes(review.pros),
+          negativeNotes: listNotes(review.cons),
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${productUrl}#faq`,
+        mainEntity: review.faqs.map(({ question, answer }) => ({
+          '@type': 'Question',
+          name: question,
+          acceptedAnswer: { '@type': 'Answer', text: answer },
+        })),
+      },
+    ],
   }
 
   return (
@@ -51,15 +106,15 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
         <nav aria-label="Breadcrumb" className="mb-8 flex flex-wrap items-center gap-2 text-sm text-[#686d66]">
           <Link href="/" className="hover:text-[#46705e]">Home</Link>
           <ChevronRight aria-hidden="true" className="size-4" />
-          <Link href="/running-shoes" className="hover:text-[#46705e]">Running Shoes</Link>
+          <Link href={categoryHref} className="hover:text-[#46705e]">{category}</Link>
           <ChevronRight aria-hidden="true" className="size-4" />
-          <Link href="/brands/nike" className="hover:text-[#46705e]">Nike</Link>
+          <Link href={brandHref} className="hover:text-[#46705e]">{brand}</Link>
           <ChevronRight aria-hidden="true" className="size-4" />
-          <span aria-current="page" className="text-[#20231f]">Nike Pegasus Plus Review</span>
+          <span aria-current="page" className="text-[#20231f]">{product.name} Review</span>
         </nav>
 
         <header className="max-w-5xl pb-8 sm:pb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#46705e]">SoleMart review <span className="px-2 text-[#a5aaa3]">/</span> Road running</p>
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#46705e]">SoleMart review <span className="px-2 text-[#a5aaa3]">/</span> {category}</p>
           <h1 className="mt-4 max-w-4xl text-balance font-serif text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">{review.title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-[#555b54]">{review.description}</p>
           <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#686d66]">
@@ -74,17 +129,11 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
       </div>
 
       <section id="overview" aria-labelledby="overview-title" className="mx-auto grid max-w-6xl scroll-mt-40 gap-7 px-5 pb-8 sm:px-8 sm:pb-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:gap-12">
-        <figure className="min-w-0">
-          <div className="relative aspect-[1.2] overflow-hidden rounded-md border border-[#e1e4df] bg-[#f0f1ed] sm:aspect-[1.5]">
-            <Image src={product.image} alt={product.imageAlt} fill priority sizes="(max-width: 1024px) 100vw, 58vw" className="object-cover" />
-            <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-[#4f554e]">Representative running-shoe image</span>
-          </div>
-          <figcaption className="mt-2 text-xs leading-5 text-[#777d75]">Illustrative image, not a product-specific photograph. Check Nike’s listing for current product photos and colorways.</figcaption>
-        </figure>
+        <ProductReviewGallery images={gallery} sizes="(max-width: 1024px) 100vw, 58vw" caption="Illustrative image, not a product-specific photograph. Check the brand’s listing for current product photos and colorways." />
 
         <div className="min-w-0 lg:pl-1">
-          <p className="text-sm font-bold uppercase tracking-[0.14em] text-[#46705e]">Nike</p>
-          <h2 id="overview-title" className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{product.name}</h2>
+          <Link href={brandHref} className="text-sm font-bold uppercase tracking-[0.14em] text-[#46705e] hover:underline">{brand}</Link>
+          <div id="overview-title" className="mt-3 font-serif text-3xl leading-tight sm:text-4xl">{product.name}</div>
           <p className="mt-4 text-base leading-7 text-[#555b54]">{review.overview}</p>
           <dl className="mt-6 grid grid-cols-3 border-y border-[#dfe2dc] py-4">
             {review.stats.map((stat) => (
@@ -105,9 +154,9 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
               ))}
             </dl>
           </div>
-          <div className="mt-6 flex flex-col items-start gap-3">
-            <AmazonLink />
-            <p className="max-w-md text-xs leading-5 text-[#686d66]">Plain Amazon search. Check the seller, size, color, price, and return policy before ordering.</p>
+          <div className="mt-6">
+            <RetailerButtons retailers={retailers} />
+            <p className="mt-3 max-w-md text-xs leading-5 text-[#686d66]">{review.ctaDisclosure}</p>
           </div>
         </div>
       </section>
@@ -115,7 +164,7 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
       <section aria-label="Performance summary" className="mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-12">
         <div className="grid border-y-2 border-[#20231f] md:grid-cols-3">
           {review.highlights.map((highlight, index) => (
-            <a key={highlight.label} href={index === 0 ? '#fit-and-sizing' : index === 1 ? '#comfort-and-cushioning' : '#daily-performance'} className="group border-b border-[#e1e4df] py-5 last:border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46705e] md:border-r md:border-b-0 md:px-6 md:first:pl-0 md:last:border-r-0">
+            <a key={highlight.label} href={highlight.href} className="group border-b border-[#e1e4df] py-5 last:border-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#46705e] md:border-r md:border-b-0 md:px-6 md:first:pl-0 md:last:border-r-0">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-bold text-[#46705e]">0{index + 1}</span>
@@ -183,17 +232,7 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
           <div className="lg:pt-1">
             <h3 className="font-serif text-2xl">Technical specifications</h3>
             <dl className="mt-4 divide-y divide-[#dfe2dc] border-y border-[#dfe2dc]">
-              {[
-                ['Brand', 'Nike'],
-                ['Model', 'Pegasus Plus'],
-                ['Category', 'Road running'],
-                ['Midsole', 'ZoomX (full-length)'],
-                ['Upper', 'Flyknit'],
-                ['Support', 'Neutral'],
-                ['Carbon plate', 'No'],
-                ['Drop', '10 mm'],
-                ['Weight', 'Approx. 245 g (men’s US 10)'],
-              ].map(([label, value]) => (
+              {product.specs.map(({ label, value }) => (
                 <div key={label} className="flex items-start justify-between gap-5 py-3 text-sm">
                   <dt className="text-[#686d66]">{label}</dt><dd className="text-right font-semibold">{value}</dd>
                 </div>
@@ -219,7 +258,7 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
               </div>
               <div className="max-w-[65ch] space-y-4 text-base leading-7 text-[#555b54]">
                 {section.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                {'bullets' in section && <ul className="space-y-2 pl-5">
+                {section.bullets && <ul className="space-y-2 pl-5">
                   {section.bullets.map((bullet) => <li key={bullet} className="list-disc marker:text-[#46705e]">{bullet}</li>)}
                 </ul>}
               </div>
@@ -245,7 +284,7 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
           <header className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">04 / Compare</p>
             <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Compare with similar shoes</h2>
-            <p className="mt-4 text-base leading-7 text-[#555b54]">Three lightweight daily trainers with different priorities: familiar versatility, a firmer performance feel, or flexible FuelCell cushioning.</p>
+            <p className="mt-4 text-base leading-7 text-[#555b54]">{review.alternativesIntro}</p>
           </header>
           <div className="mt-7 overflow-x-auto border-t-2 border-[#20231f]" aria-label="Running shoe comparison">
             <table className="w-full min-w-[720px] table-fixed text-left text-sm">
@@ -256,7 +295,11 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
                   {review.alternatives.map((alternative) => (
                     <th scope="col" key={alternative.name} className="px-4 py-4 align-top">
                       <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#46705e]">{alternative.brand}</span>
-                      <span className="mt-1 block font-serif text-lg text-[#20231f]">{alternative.name}</span>
+                      <span className="mt-1 block font-serif text-lg text-[#20231f]">
+                        {alternative.reviewSlug && products.some((item) => item.slug === alternative.reviewSlug)
+                          ? <Link href={`/reviews/${alternative.reviewSlug}`} className="hover:text-[#46705e] hover:underline">{alternative.name}</Link>
+                          : alternative.name}
+                      </span>
                     </th>
                   ))}
                 </tr>
@@ -265,7 +308,7 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
                 <tr><th scope="row" className="py-4 pr-4 font-semibold">Cushioning</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4 text-[#555b54]">{item.cushioning}</td>)}</tr>
                 <tr><th scope="row" className="py-4 pr-4 font-semibold">Ride &amp; character</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4 leading-6 text-[#555b54]">{item.ride}</td>)}</tr>
                 <tr><th scope="row" className="py-4 pr-4 font-semibold">Consider for</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4 text-[#555b54]">{item.considerFor}</td>)}</tr>
-                <tr><th scope="row" className="py-4 pr-4 font-semibold">Availability</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4"><a href={`https://www.amazon.com/s?k=${encodeURIComponent(item.search).replace(/%20/g, '+')}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-bold underline underline-offset-4 hover:text-[#46705e]">Check Amazon<ExternalLink aria-hidden="true" className="size-3.5" /></a></td>)}</tr>
+                <tr><th scope="row" className="py-4 pr-4 font-semibold">Availability</th>{review.alternatives.map((item) => <td key={item.name} className="px-4 py-4"><div className="flex flex-col items-start gap-2">{item.retailers.map((retailer) => <a key={retailer.url} href={retailer.url} target="_blank" rel="nofollow sponsored noopener" className="inline-flex items-center gap-2 text-xs font-bold underline underline-offset-4 hover:text-[#46705e]">{retailer.label}<ExternalLink aria-hidden="true" className="size-3.5" /></a>)}</div></td>)}</tr>
               </tbody>
             </table>
           </div>
@@ -292,11 +335,11 @@ export function NikePegasusPlusReview({ product }: { product: Product }) {
         <div className="border-t-2 border-[#20231f] bg-[#f4f5f2] px-6 py-8 sm:px-10 sm:py-10">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">The final word</p>
-            <h2 className="mt-4 font-serif text-3xl">{review.closingTitle}</h2>
+            <p className="mt-4 font-serif text-3xl">{review.closingTitle}</p>
             <p className="mt-4 text-base leading-7 text-[#555b54]">{review.closing}</p>
-            <div className="mt-6 flex flex-col items-start gap-3">
-              <AmazonLink />
-              <p className="text-xs leading-5 text-[#686d66]">Opens a plain Amazon search. Price and availability may vary.</p>
+            <div className="mt-6">
+              <RetailerButtons retailers={retailers} />
+              <p className="mt-3 text-xs leading-5 text-[#686d66]">{review.ctaDisclosure}</p>
             </div>
           </div>
         </div>

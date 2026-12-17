@@ -52,14 +52,14 @@ export function BrandsMenu({ mobile = false }: { mobile?: boolean }) {
         <div className="brands-menu__inner">
           {brandGroups.map((group) => (
             <section key={group.title} aria-label={group.title}>
-              <h2 className="brands-menu__heading">{group.title}</h2>
+              <p className="brands-menu__heading">{group.title}</p>
               <ul className="brands-menu__list">
                 {group.brands.map((brand) => <li key={brand.slug}><Link href={`/brands/${brand.slug}`} onClick={closeAfterNavigation} className="brands-menu__link">{brand.name}</Link></li>)}
               </ul>
             </section>
           ))}
           <section aria-label="Discover">
-            <h2 className="brands-menu__heading">Discover</h2>
+            <p className="brands-menu__heading">Discover</p>
             <ul className="brands-menu__list">
               {[
                 { label: 'Explore All Brands', href: '/brands' },
