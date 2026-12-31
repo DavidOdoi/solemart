@@ -107,6 +107,7 @@ export function nativeBestGuideHtml(safeHtml: string, title: string): string | n
   const bestTitle = /^(?:the\s+)?(?:\d+\s+)?best\b/i.test(title.trim())
   if (!bestTitle) return null
   const nodes = flatBlocks(parseDocument(safeHtml).children)
+  const firstH2 = nodes.find(isH2)
   let collectingProducts = true
   const products = nodes.filter(node => {
     const kind = sectionKind(node)
@@ -122,7 +123,7 @@ export function nativeBestGuideHtml(safeHtml: string, title: string): string | n
   if (introduction.length) output.push(group('sm-guide-intro', html(introduction)))
   while (index < nodes.length) {
     const heading = nodes[index++]
-    const headingKind = sectionKind(heading)
+    const headingKind = sectionKind(heading) || (heading === firstH2 ? 'sm-quick-answer' : undefined)
     if (headingKind === 'sm-buying-advice') inBuyingAdvice = true
     if (headingKind === 'sm-faq' || headingKind === 'sm-verdict') inBuyingAdvice = false
     if (productHeading(heading) && !inBuyingAdvice) {

@@ -205,6 +205,14 @@ test('numbered buying-advice subsections do not become extra product cards', () 
   assert.doesNotMatch(pickText, /Cushioning that feels comfortable|A stable base/)
 })
 
+test('the first H2 is the quick answer unless an explicit section label applies', () => {
+  const source = '<p>Introduction.</p><h2>Our opening section</h2><p>Quick-answer copy.</p><h2>1. First model: Best overall</h2><p>First copy.</p><h2>2. Second model: Best value</h2><p>Second copy.</p>'
+  const article = getBestGuideArticle(source, { title: '2 Best Shoes' })
+  assert.match(article.html, /class="sm-quick-answer"/)
+  assert.match(article.html, /Our opening section/)
+  assert.match(article.html, /Quick-answer copy/)
+})
+
 test('automatic transformation remains safe and stable after repeated CMS sanitization', () => {
   const malicious = nativeCurling.replace('First documented benefit.', 'First documented benefit.<script>bad()</script><img src="x" onerror="bad()" />').replace('https://www.amazon.com/dp/EDITOR123?tag=existing-20', 'javascript:alert(1)')
   const first = getBestGuideArticle(sanitizeCmsArticleHtml(malicious), { title: curlingTitle })
