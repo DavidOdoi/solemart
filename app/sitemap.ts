@@ -18,6 +18,7 @@ const origin = 'https://thesolemart.com'
 const staticPaths = [
   '/',
   '/about',
+  '/author/david-odoi/',
   '/affiliate-disclosure',
   '/blog',
   '/brands',

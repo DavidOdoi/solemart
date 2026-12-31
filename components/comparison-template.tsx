@@ -8,10 +8,10 @@ import { EditorialArticleBody } from '@/components/editorial-article-body'
 import { getReadingMinutes } from '@/lib/article-details'
 import { comparisonArticle, comparisonGuideHref } from '@/lib/comparison-article'
 import { editorialPlainText } from '@/lib/cms-rich-text'
+import { AuthorAttribution, AuthorBio } from '@/components/author-bio'
+import { soleMartAuthorSchema } from '@/lib/author'
 
 const bodyType = 'font-serif text-[17px] leading-8 text-[#4f4e49] sm:text-[19px]'
-const dateLabel = (date: string) => new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
-
 export function ComparisonTemplate({ content, preview = false }: { content: ComparisonTemplateContent; preview?: boolean }) {
   const { post, fields } = content
   const article = comparisonArticle(post.contentHtml || '')
@@ -30,7 +30,7 @@ export function ComparisonTemplate({ content, preview = false }: { content: Comp
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title,
     description: post.excerpt, mainEntityOfPage: url,
     datePublished: post.publishedAt, dateModified: post.modifiedAt,
-    author: post.author ? { '@type': 'Person', name: post.author } : undefined,
+    author: soleMartAuthorSchema,
     image: post.featuredImage?.src,
     publisher: { '@type': 'Organization', name: 'SOLEMART' },
     articleBody: editorialPlainText([fields.quickAnswer, post.contentHtml, fields.finalVerdict].join('\n')),
@@ -43,10 +43,8 @@ export function ComparisonTemplate({ content, preview = false }: { content: Comp
           <h1 className="font-sans text-4xl font-black leading-[1.06] tracking-[-0.04em] text-[#111] sm:text-6xl lg:text-7xl">{post.title}</h1>
           {post.excerpt && <p className={`mt-5 max-w-3xl ${bodyType}`}>{post.excerpt}</p>}
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm leading-6 text-[#68675f]">
-            {post.author && <span>By <strong className="font-bold text-[#161616]">{post.author}</strong></span>}
+            <AuthorAttribution publishedAt={post.publishedAt} updatedAt={post.modifiedAt} />
             <span className="inline-flex items-center gap-2"><Clock3 aria-hidden="true" className="size-4" />{readingMinutes} min read</span>
-            {post.publishedAt && <span>Published <time dateTime={post.publishedAt}>{dateLabel(post.publishedAt)}</time></span>}
-            {post.modifiedAt && post.modifiedAt !== post.publishedAt && <span>Updated <time dateTime={post.modifiedAt}>{dateLabel(post.modifiedAt)}</time></span>}
           </div>
           {post.featuredImage && <div className="relative mx-auto mt-8 aspect-video w-full max-w-[800px] overflow-hidden rounded-xl bg-[#f3f2ee]">
             <Image src={post.featuredImage.src} alt={post.featuredImage.alt} fill priority sizes="(max-width: 840px) calc(100vw - 40px), 800px" className="object-cover" />
@@ -90,6 +88,7 @@ export function ComparisonTemplate({ content, preview = false }: { content: Comp
             </div>
           </aside>
         </div>
+        <AuthorBio publishedAt={post.publishedAt} updatedAt={post.modifiedAt} className="mt-14" />
       </article>
       {!preview && <>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />

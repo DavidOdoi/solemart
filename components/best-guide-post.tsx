@@ -4,6 +4,8 @@ import { ArrowRight, Clock3 } from 'lucide-react'
 import type { BlogPost } from '@/data/blog'
 import type { getBestGuideArticle } from '@/lib/best-guide-article'
 import { getReadingMinutes } from '@/lib/article-details'
+import { AuthorAttribution, AuthorBio } from '@/components/author-bio'
+import { soleMartAuthorSchema } from '@/lib/author'
 
 type GuideArticle = NonNullable<ReturnType<typeof getBestGuideArticle>>
 
@@ -15,13 +17,12 @@ export function BestGuidePostPage({ post, article, preview = false }: {
 }) {
   const headings = article.headings.filter(heading => heading.level === 2)
   const publishedAt = post.publishedAt || undefined
-  const date = (value: string) => new Date(value).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
   const contents = <ol>{headings.map(heading => <li key={heading.id}><a href={`#${heading.id}`}>{heading.label}</a></li>)}</ol>
   const schema = {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title,
     description: post.metaDescription || post.excerpt || undefined,
     datePublished: publishedAt, dateModified: post.modifiedAt,
-    author: post.author ? { '@type': post.authorType || 'Person', name: post.author } : undefined,
+    author: soleMartAuthorSchema,
     image: post.featuredImage ? new URL(post.featuredImage.src, 'https://thesolemart.com').href : undefined,
     mainEntityOfPage: `https://thesolemart.com/blog/${encodeURIComponent(post.slug)}`,
     publisher: { '@type': 'Organization', name: 'SOLEMART' },
@@ -33,10 +34,8 @@ export function BestGuidePostPage({ post, article, preview = false }: {
         <p className="sm-guide-kicker"><span aria-hidden="true" />The SoleMart shortlist</p>
         <h1>{post.title}</h1>
         <div className="sm-guide-byline">
-          {post.author && <span>By <strong>{post.author}</strong></span>}
+          <AuthorAttribution publishedAt={publishedAt} updatedAt={post.modifiedAt} />
           <span><Clock3 size={14} aria-hidden="true" />{getReadingMinutes(post.contentHtml || '')} min read</span>
-          {publishedAt && <time dateTime={publishedAt}>Published {date(publishedAt)}</time>}
-          {post.modifiedAt && post.modifiedAt !== publishedAt && <time dateTime={post.modifiedAt}>Updated {date(post.modifiedAt)}</time>}
         </div>
         {post.featuredImage && <figure className="sm-guide-featured"><Image src={post.featuredImage.src} alt={post.featuredImage.alt} width={post.featuredImage.width} height={post.featuredImage.height} priority sizes="(max-width: 900px) 100vw, 900px" />{post.featuredImage.caption && <figcaption>{post.featuredImage.caption}</figcaption>}</figure>}
       </header>
@@ -47,6 +46,7 @@ export function BestGuidePostPage({ post, article, preview = false }: {
         </>}
         <div className="sm-guide-main">
           <div className="sm-guide-content" dangerouslySetInnerHTML={{ __html: article.html }} />
+          <AuthorBio publishedAt={publishedAt} updatedAt={post.modifiedAt} className="mt-12" />
           <Link className="sm-more-guides" href="/blog">Explore more shoe guides <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </div>

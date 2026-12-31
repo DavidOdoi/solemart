@@ -4,6 +4,7 @@ import { blogPosts } from '@/data/blog'
 import { BlogPostPage } from '@/components/page-templates'
 import { getPublicBlogPost } from '@/lib/blog-content'
 import { getWordPressBlogGraphqlUrl } from '@/lib/content-source'
+import { soleMartAuthor } from '@/lib/author'
 
 export const revalidate = 60
 export const dynamicParams = true
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       type: 'article', title: post.title, description, url,
       publishedTime: post.publishedAt,
       modifiedTime: post.modifiedAt,
-      authors: post.author ? [post.author] : undefined,
+      authors: [soleMartAuthor.name],
       images: post.featuredImage && imageUrl ? [{ url: imageUrl, alt: post.featuredImage.alt, width: post.featuredImage.width, height: post.featuredImage.height }] : undefined,
     },
     twitter: { card: post.featuredImage ? 'summary_large_image' : 'summary', title, description },

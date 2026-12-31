@@ -13,6 +13,8 @@ import { editorialPlainText, sanitizeCmsArticleHtml } from '@/lib/cms-rich-text'
 import { AmazonPrice } from '@/components/amazon-price'
 import { isCurrentAmazonOffer, type AmazonProductOffer } from '@/lib/amazon-creators'
 import { isAmazonProductImage, marketplaces } from '@/lib/affiliate-products'
+import { AuthorAttribution, AuthorBio } from '@/components/author-bio'
+import { soleMartAuthorSchema } from '@/lib/author'
 
 function reviewHref(product: Product) {
   return product.cmsManaged ? product.reviewUrl || `#review-${product.slug}` : `/reviews/${product.slug}`
@@ -153,7 +155,7 @@ export function ReviewGuideTemplate({ guide, products, preview = false, offers =
   const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: guide.faqs.map(({ question, answer, answerHtml }) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answerHtml ? editorialPlainText(answerHtml) : answer } })) }
   const publicUrl = `https://thesolemart.com/best-shoes/${encodeURIComponent(guide.slug)}`
   const productSchemas = picks.map(product => ({ '@type': 'Product', name: product.name, ...(product.image ? { image: product.image } : {}), ...(product.asin ? { sku: product.asin } : {}), ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}), description: product.shortReason || product.description }))
-  const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.metaDescription || guide.excerpt, datePublished: guide.publishedAt, dateModified: guide.updatedAt, mainEntityOfPage: publicUrl, author: guide.author || !guide.cmsManaged ? { '@type': 'Organization', name: guide.author || 'SOLEMART Editorial Team' } : undefined, publisher: { '@type': 'Organization', name: 'SOLEMART' }, mainEntity: productSchemas }
+  const articleSchema = { '@context': 'https://schema.org', '@type': 'Article', headline: guide.title, description: guide.metaDescription || guide.excerpt, datePublished: guide.publishedAt, dateModified: guide.updatedAt, mainEntityOfPage: publicUrl, author: soleMartAuthorSchema, publisher: { '@type': 'Organization', name: 'SOLEMART' }, mainEntity: productSchemas }
   const itemListSchema = { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: picks.map((product, index) => ({ '@type': 'ListItem', position: index + 1, url: `${publicUrl}#review-${encodeURIComponent(product.slug)}`, item: productSchemas[index] })) }
   const breadcrumbSchema = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://thesolemart.com/' }, { '@type': 'ListItem', position: 2, name: 'Buying Guides', item: 'https://thesolemart.com/#guides' }, { '@type': 'ListItem', position: 3, name: guide.title }] }
   return (
@@ -163,12 +165,7 @@ export function ReviewGuideTemplate({ guide, products, preview = false, offers =
         <header className="mx-auto max-w-4xl">
           <h1 className="max-w-5xl font-sans text-4xl font-black leading-[1.04] tracking-[-0.04em] sm:text-6xl lg:text-7xl">{guide.title}</h1>
           <EditorialRichText value={guide.introHtml || guide.intro} className="mt-5 max-w-4xl font-serif text-[17px] leading-8 text-[#4f4e49] sm:text-[19px]" />
-          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#68675f]">
-            {(guide.author || !guide.cmsManaged) && <span>By <strong className="text-[#161616]">{guide.author || 'SOLEMART Editorial Team'}</strong></span>}
-            {guide.reviewedBy && <span>Reviewed by <strong className="text-[#161616]">{guide.reviewedBy}</strong></span>}
-            {guide.cmsManaged && guide.publishedAt && <time dateTime={guide.publishedAt}>Published {new Date(guide.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</time>}
-            {guide.updatedAt && <time dateTime={guide.updatedAt}>Updated <strong className="text-[#161616]">{new Date(guide.updatedAt.includes('T') ? guide.updatedAt : `${guide.updatedAt}T12:00:00Z`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</strong></time>}
-          </div>
+          <AuthorAttribution publishedAt={guide.publishedAt} updatedAt={guide.updatedAt} className="mt-5" />
           {guide.cmsManaged && guide.image && <div className="relative mx-auto mt-8 aspect-video w-full max-w-[800px] overflow-hidden rounded-xl"><Image src={guide.image} alt={guide.imageAlt} fill priority sizes="(max-width: 840px) calc(100vw - 40px), 800px" className="object-cover" /></div>}
         </header>
 
@@ -262,6 +259,7 @@ export function ReviewGuideTemplate({ guide, products, preview = false, offers =
             </div>
           </aside>}
         </div>
+        <AuthorBio publishedAt={guide.publishedAt} updatedAt={guide.updatedAt} className="mt-14" />
       </article>
       {(!guide.cmsManaged || preview) && <RelatedGuides slugs={guide.relatedGuideSlugs.filter(slug => slug !== guide.slug)} />}
       {!preview && <>

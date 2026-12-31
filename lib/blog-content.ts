@@ -4,6 +4,7 @@ import { blogPosts } from '../data/blog.ts'
 import { getComparisonDraft } from '../data/comparison-drafts.ts'
 import { comparisonBlogPost } from './comparison-article.ts'
 import { getWordPressPost, getWordPressPosts } from './wordpress.ts'
+import { soleMartAuthor } from './author.ts'
 
 /** Original CMS-first lookup; local articles remain a fallback for a missing post. */
 export async function getPublicBlogPost(slug: string) {
@@ -17,7 +18,15 @@ export async function getPublicBlogPost(slug: string) {
       ? { ...published, featuredImage: comparisonBlogPost(comparison.content, { imagePlaceholders: true }).featuredImage }
       : published
   }
-  return local
+  return local ? {
+    ...local,
+    author: soleMartAuthor.name,
+    authorType: 'Person' as const,
+    authorProfile: {
+      bio: soleMartAuthor.bio,
+      avatarUrl: soleMartAuthor.imageUrl,
+    },
+  } : null
 }
 
 export async function getPublicBlogArchive(after?: string) {

@@ -20,6 +20,8 @@ import { BestGuidePostPage } from '@/components/best-guide-post'
 import { SingleShoeReview } from '@/components/single-shoe-review'
 import { singleShoeReviewContentBySlug } from '@/data/single-shoe-reviews'
 import type { SingleShoeReviewContent } from '@/data/single-shoe-review'
+import { AuthorAttribution, AuthorBio } from '@/components/author-bio'
+import { soleMartAuthorSchema } from '@/lib/author'
 
 const pageClass = 'mx-auto max-w-7xl px-5 py-12 sm:py-16 lg:px-8'
 
@@ -183,12 +185,13 @@ export function ComparisonPage({ comparison }: { comparison: Comparison }) {
     <main id="top" className={pageClass}>
       <Breadcrumbs items={[{ label: 'Comparisons', href: '/' }, { label: comparison.title }]} />
       <article className="mx-auto max-w-5xl">
-        <header className="max-w-3xl"><p className="text-xs font-bold tracking-[0.18em] text-[#e86d35]">SHOE COMPARISON</p><h1 className="mt-4 font-serif text-4xl tracking-tight sm:text-6xl">{comparison.title}</h1><p className="mt-5 text-lg leading-8 text-[#68675f]">{comparison.excerpt}</p></header>
+        <header className="max-w-3xl"><p className="text-xs font-bold tracking-[0.18em] text-[#e86d35]">SHOE COMPARISON</p><h1 className="mt-4 font-serif text-4xl tracking-tight sm:text-6xl">{comparison.title}</h1><p className="mt-5 text-lg leading-8 text-[#68675f]">{comparison.excerpt}</p><AuthorAttribution className="mt-5" /></header>
         <section className="mt-8 rounded-2xl border border-[#e5e4df] bg-white p-6 sm:p-8"><h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#e86d35]">The short answer</h2><p className="mt-3 text-base leading-7">{comparison.shortAnswer}</p></section>
         <section className="mt-12"><h2 className="font-serif text-3xl">Compare the options</h2><div className="mt-5 overflow-x-auto rounded-xl border border-[#e5e4df] bg-white"><table className="w-full min-w-[540px] text-left text-sm"><thead className="bg-[#f3f2ee]"><tr><th className="p-4">What to compare</th><th className="p-4">{comparison.left.name}</th><th className="p-4">{comparison.right.name}</th></tr></thead><tbody className="divide-y divide-[#e5e4df]"><tr><th scope="row" className="p-4">A good fit ifÃ¢â‚¬Â¦</th><td className="p-4 text-[#68675f]">{comparison.left.chooseIf}</td><td className="p-4 text-[#68675f]">{comparison.right.chooseIf}</td></tr><tr><th scope="row" className="p-4">Consider</th><td className="p-4 text-[#68675f]">{comparison.left.strengths.join('; ')}</td><td className="p-4 text-[#68675f]">{comparison.right.strengths.join('; ')}</td></tr></tbody></table></div></section>
         <section className="mt-12 grid gap-4 md:grid-cols-2"><div className="rounded-2xl bg-[#f3f2ee] p-6"><h2 className="font-serif text-2xl">Choose {comparison.left.name} ifÃ¢â‚¬Â¦</h2><p className="mt-3 text-sm leading-6 text-[#68675f]">{comparison.left.chooseIf}</p></div><div className="rounded-2xl bg-[#f3f2ee] p-6"><h2 className="font-serif text-2xl">Choose {comparison.right.name} ifÃ¢â‚¬Â¦</h2><p className="mt-3 text-sm leading-6 text-[#68675f]">{comparison.right.chooseIf}</p></div></section>
         <section className="mt-12"><SectionHeading eyebrow="PRODUCTS TO COMPARE" title="Related shoe profiles" /><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{recommended.map((product) => <ProductCard key={product.slug} product={product} />)}</div></section>
         <RelatedGuides slugs={comparison.relatedGuideSlugs} />
+        <AuthorBio className="mt-12" />
       </article>
     </main>
   )
@@ -208,7 +211,7 @@ export function BlogPostPage({ post, preview = false }: { post: BlogPost; previe
     description: post.metaDescription || post.excerpt || undefined,
     datePublished: publishedAt,
     dateModified: post.modifiedAt,
-    author: post.author ? { '@type': post.authorType || 'Person', name: post.author } : undefined,
+    author: soleMartAuthorSchema,
     image: post.featuredImage ? new URL(post.featuredImage.src, 'https://thesolemart.com').href : undefined,
     mainEntityOfPage: url,
     publisher: { '@type': 'Organization', name: 'SOLEMART' },
@@ -220,10 +223,8 @@ export function BlogPostPage({ post, preview = false }: { post: BlogPost; previe
         <header>
           <h1 className="font-serif text-4xl tracking-tight sm:text-6xl">{post.title}</h1>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-[#e9e3d9] bg-[#f6f2eb] px-5 py-4 text-base leading-7 text-[#4f4e49]">
-            {post.author && <span>Author: <strong className="font-semibold text-[#161616]">{post.author}</strong></span>}
+            <AuthorAttribution publishedAt={publishedAt} updatedAt={post.modifiedAt} />
             <span className="inline-flex items-center gap-2" title="Estimated reading time"><Clock3 aria-hidden="true" className="size-4" />{readingMinutes} min read</span>
-            {publishedAt && <span>Published <time dateTime={publishedAt}>{post.date}</time></span>}
-            {post.modifiedAt && post.modifiedAt !== publishedAt && <span>Updated <time dateTime={post.modifiedAt}>{new Date(post.modifiedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}</time></span>}
           </div>
           {post.excerpt && post.contentHtml === undefined && <p className="mt-5 text-lg leading-8 text-[#68675f]">{post.excerpt}</p>}
         </header>
@@ -243,6 +244,7 @@ export function BlogPostPage({ post, preview = false }: { post: BlogPost; previe
             {post.contentHtml !== undefined
               ? <EditorialArticleBody parts={contents.parts} />
               : <div className="space-y-5 text-base leading-8 text-[#4f4e49]">{post.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
+            <AuthorBio publishedAt={publishedAt} updatedAt={post.modifiedAt} className="mt-12" />
             <Link href="/blog" className="mt-10 inline-flex items-center gap-2 font-semibold hover:text-[#e86d35]">More shoe advice <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </div>
         </div>

@@ -3,6 +3,8 @@ import { ArrowRight, Check, ChevronRight, ExternalLink } from 'lucide-react'
 import { products, type Product } from '@/data/products'
 import type { SingleShoeReviewContent } from '@/data/single-shoe-review'
 import { ProductReviewGallery } from '@/components/product-review-gallery'
+import { AuthorAttribution, AuthorBio } from '@/components/author-bio'
+import { soleMartAuthorSchema } from '@/lib/author'
 
 function RetailerButtons({ retailers }: { retailers: Product['retailers'] }) {
   if (!retailers?.length) return null
@@ -54,14 +56,6 @@ export function SingleShoeReview({ product, review }: { product: Product; review
     : [])
   const productUrl = `https://thesolemart.com/reviews/${encodeURIComponent(product.slug)}`
   const gallery = product.gallery || [{ src: product.image, alt: product.imageAlt, label: `${product.name} product image` }]
-  const updatedAt = new Date(`${review.updatedAt}T12:00:00Z`)
-  const formattedDate = updatedAt.toLocaleDateString('en-US', {
-    month: 'long',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-
   const absoluteImage = (image: string) => new URL(image, 'https://thesolemart.com').href
   const listNotes = (notes: string[]) => ({
     '@type': 'ItemList',
@@ -86,6 +80,17 @@ export function SingleShoeReview({ product, review }: { product: Product; review
         ],
       },
       {
+        '@type': 'Article',
+        '@id': `${productUrl}#article`,
+        headline: review.title,
+        description: review.description,
+        datePublished: review.datePublished,
+        dateModified: review.updatedAt,
+        mainEntityOfPage: productUrl,
+        author: soleMartAuthorSchema,
+        publisher: { '@type': 'Organization', name: 'SOLEMART' },
+      },
+      {
         '@type': 'Product',
         '@id': `${productUrl}#product`,
         name: product.name,
@@ -99,7 +104,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
         review: {
           '@type': 'Review',
           '@id': `${productUrl}#review`,
-          author: { '@type': 'Organization', name: 'SoleMart Editorial Team' },
+          author: soleMartAuthorSchema,
           datePublished: review.datePublished,
           dateModified: review.updatedAt,
           reviewBody: review.verdict,
@@ -136,13 +141,7 @@ export function SingleShoeReview({ product, review }: { product: Product; review
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#46705e]">SoleMart review <span className="px-2 text-[#a5aaa3]">/</span> {category}</p>
           <h1 className="mt-4 max-w-4xl text-balance font-serif text-4xl leading-tight tracking-tight sm:text-5xl lg:text-6xl">{review.title}</h1>
           <p className="mt-5 max-w-3xl text-lg leading-8 text-[#555b54]">{review.description}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#686d66]">
-            <span className="inline-flex items-center gap-2.5">
-              <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-[#e8eee8] text-xs font-bold text-[#46705e]">SM</span>
-              <span><strong className="block text-[#20231f]">SoleMart Editorial Team</strong>Research-based review</span>
-            </span>
-            <span>Updated <time dateTime={review.updatedAt} className="font-semibold text-[#20231f]">{formattedDate}</time></span>
-          </div>
+          <AuthorAttribution publishedAt={review.datePublished} updatedAt={review.updatedAt} className="mt-5" />
           <p className="mt-5 max-w-4xl border-l-2 border-[#d9ded8] pl-4 text-sm leading-6 text-[#686d66]">{review.disclosure}</p>
         </header>
       </div>
@@ -369,6 +368,8 @@ export function SingleShoeReview({ product, review }: { product: Product; review
           ))}
         </div>
       </section>
+
+      <AuthorBio publishedAt={review.datePublished} updatedAt={review.updatedAt} />
 
       <section className="mx-auto max-w-6xl px-5 pb-10 sm:px-8 sm:pb-14">
         <div className="border-t-2 border-[#20231f] bg-[#f4f5f2] px-6 py-8 sm:px-10 sm:py-10">
