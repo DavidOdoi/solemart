@@ -107,23 +107,32 @@ export function nativeBestGuideHtml(safeHtml: string, title: string): string | n
   const bestTitle = /^(?:the\s+)?(?:\d+\s+)?best\b/i.test(title.trim())
   if (!bestTitle) return null
   const nodes = flatBlocks(parseDocument(safeHtml).children)
-  const products = nodes.filter(productHeading)
+  let collectingProducts = true
+  const products = nodes.filter(node => {
+    const kind = sectionKind(node)
+    if (kind === 'sm-buying-advice' || kind === 'sm-faq' || kind === 'sm-verdict') collectingProducts = false
+    return collectingProducts && productHeading(node)
+  })
   if (products.length < 2 && !/^(?:the\s+)?\d+\s+best\b/i.test(title.trim())) return null
   const output: string[] = []
   let index = 0, rank = 0
+  let inBuyingAdvice = false
   const introduction: ContentNode[] = []
   while (index < nodes.length && !isHeading(nodes[index]) && !productHeading(nodes[index]) && !sectionKind(nodes[index])) introduction.push(nodes[index++])
   if (introduction.length) output.push(group('sm-guide-intro', html(introduction)))
   while (index < nodes.length) {
     const heading = nodes[index++]
-    if (productHeading(heading)) {
+    const headingKind = sectionKind(heading)
+    if (headingKind === 'sm-buying-advice') inBuyingAdvice = true
+    if (headingKind === 'sm-faq' || headingKind === 'sm-verdict') inBuyingAdvice = false
+    if (productHeading(heading) && !inBuyingAdvice) {
       const content: ContentNode[] = []
       while (index < nodes.length && !productHeading(nodes[index]) && !sectionKind(nodes[index])
         && !(isH2(nodes[index]) && !panelKind(nodes[index]))) content.push(nodes[index++])
       output.push(productCard(heading, content, ++rank))
       continue
     }
-    const kind = sectionKind(heading) || 'sm-buying-advice'
+    const kind = headingKind || 'sm-buying-advice'
     if (heading.type === 'tag' && sectionKind(heading)) heading.name = 'h2'
     const content = [heading]
     while (index < nodes.length && !productHeading(nodes[index]) && !sectionKind(nodes[index])

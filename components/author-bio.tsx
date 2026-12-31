@@ -6,6 +6,7 @@ type AuthorBioProps = {
   variant?: 'compact' | 'full'
   publishedAt?: string
   updatedAt?: string
+  imageUrl?: string
   className?: string
 }
 
@@ -16,12 +17,13 @@ function dateLabel(value?: string) {
   return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 }
 
-export function AuthorAvatar({ compact = false }: { compact?: boolean }) {
+export function AuthorAvatar({ compact = false, imageUrl }: { compact?: boolean; imageUrl?: string }) {
   const size = compact ? 44 : 96
+  const src = imageUrl || soleMartAuthor.imageUrl
   return (
     <span aria-label={soleMartAuthor.imageAlt} className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#efe4d9] font-bold text-[#70482f] ${compact ? 'size-11 text-sm' : 'size-24 text-2xl'}`}>
-      {soleMartAuthor.imageUrl ? (
-        <Image src={soleMartAuthor.imageUrl} alt={soleMartAuthor.imageAlt} fill sizes={`${size}px`} className="object-cover" />
+      {src ? (
+        <Image src={src} alt={soleMartAuthor.imageAlt} fill sizes={`${size}px`} className="object-cover" />
       ) : (
         <span aria-hidden="true">DO</span>
       )}
@@ -29,13 +31,13 @@ export function AuthorAvatar({ compact = false }: { compact?: boolean }) {
   )
 }
 
-export function AuthorAttribution({ publishedAt, updatedAt, className = '' }: Omit<AuthorBioProps, 'variant'>) {
+export function AuthorAttribution({ publishedAt, updatedAt, imageUrl, className = '' }: Omit<AuthorBioProps, 'variant'>) {
   const published = dateLabel(publishedAt)
   const updated = dateLabel(updatedAt)
   return (
     <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[#686d66] ${className}`}>
       <Link href="/author/david-odoi" className="inline-flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#46705e]">
-        <AuthorAvatar compact />
+        <AuthorAvatar compact imageUrl={imageUrl} />
         <span>
           <strong className="block text-[#20231f]">{soleMartAuthor.name}</strong>
           <span>{soleMartAuthor.title}</span>
@@ -47,14 +49,14 @@ export function AuthorAttribution({ publishedAt, updatedAt, className = '' }: Om
   )
 }
 
-export function AuthorBio({ publishedAt, updatedAt, className = '' }: Omit<AuthorBioProps, 'variant'>) {
+export function AuthorBio({ publishedAt, updatedAt, imageUrl, className = '' }: Omit<AuthorBioProps, 'variant'>) {
   const published = dateLabel(publishedAt)
   const updated = dateLabel(updatedAt)
   const paragraphs = soleMartAuthor.bio.split(/\n\n+/)
   return (
     <section aria-labelledby="author-bio-heading" className={`scroll-mt-48 border-y border-[#dfe2dc] bg-[#f4f5f2] py-8 sm:py-10 ${className}`}>
       <div className="mx-auto grid max-w-4xl gap-6 sm:grid-cols-[96px_minmax(0,1fr)]">
-        <AuthorAvatar />
+        <AuthorAvatar imageUrl={imageUrl} />
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">About the author</p>
           <h2 id="author-bio-heading" className="mt-2 font-serif text-3xl text-[#20231f]">{soleMartAuthor.name}</h2>
@@ -68,6 +70,7 @@ export function AuthorBio({ publishedAt, updatedAt, className = '' }: Omit<Autho
             {updated && updated !== published && <>Updated <time dateTime={updatedAt}>{updated}</time></>}
           </p>}
           <Link href="/author/david-odoi" className="mt-5 inline-flex min-h-11 items-center font-bold underline decoration-[#46705e]/40 underline-offset-4 hover:text-[#46705e]">View David Odoi’s author profile</Link>
+          <a href={soleMartAuthor.instagramUrl} target="_blank" rel="me noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-bold underline decoration-[#46705e]/40 underline-offset-4 hover:text-[#46705e]">Instagram</a>
         </div>
       </div>
     </section>

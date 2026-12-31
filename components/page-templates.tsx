@@ -223,7 +223,7 @@ export function BlogPostPage({ post, preview = false }: { post: BlogPost; previe
         <header>
           <h1 className="font-serif text-4xl tracking-tight sm:text-6xl">{post.title}</h1>
           <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-[#e9e3d9] bg-[#f6f2eb] px-5 py-4 text-base leading-7 text-[#4f4e49]">
-            <AuthorAttribution publishedAt={publishedAt} updatedAt={post.modifiedAt} />
+            <AuthorAttribution publishedAt={publishedAt} updatedAt={post.modifiedAt} imageUrl={post.authorProfile?.avatarUrl} />
             <span className="inline-flex items-center gap-2" title="Estimated reading time"><Clock3 aria-hidden="true" className="size-4" />{readingMinutes} min read</span>
           </div>
           {post.excerpt && post.contentHtml === undefined && <p className="mt-5 text-lg leading-8 text-[#68675f]">{post.excerpt}</p>}
@@ -244,7 +244,7 @@ export function BlogPostPage({ post, preview = false }: { post: BlogPost; previe
             {post.contentHtml !== undefined
               ? <EditorialArticleBody parts={contents.parts} />
               : <div className="space-y-5 text-base leading-8 text-[#4f4e49]">{post.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div>}
-            <AuthorBio publishedAt={publishedAt} updatedAt={post.modifiedAt} className="mt-12" />
+            <AuthorBio publishedAt={publishedAt} updatedAt={post.modifiedAt} imageUrl={post.authorProfile?.avatarUrl} className="mt-12" />
             <Link href="/blog" className="mt-10 inline-flex items-center gap-2 font-semibold hover:text-[#e86d35]">More shoe advice <ArrowRight aria-hidden="true" className="size-4" /></Link>
           </div>
         </div>

@@ -48,7 +48,7 @@ export default async function AuthorProfilePage() {
     <main id="top" className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
       <article>
         <header className="grid gap-8 border-b border-[#dfe2dc] pb-10 sm:grid-cols-[96px_minmax(0,1fr)] sm:items-center">
-          <AuthorAvatar />
+          <AuthorAvatar imageUrl={soleMartAuthor.imageUrl} />
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#46705e]">Author profile</p>
             <h1 className="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">{soleMartAuthor.name}</h1>
@@ -87,6 +87,7 @@ export default async function AuthorProfilePage() {
             ['Sneakers', '/sneakers'],
           ].map(([label, href]) => <Link key={href} href={href} className="rounded-full border border-[#dfe2dc] px-4 py-2 text-sm font-bold hover:border-[#46705e] hover:text-[#46705e]">{label}</Link>)}
         </nav>
+        <a href={soleMartAuthor.instagramUrl} target="_blank" rel="me noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center font-bold underline decoration-[#46705e]/40 underline-offset-4 hover:text-[#46705e]">Instagram</a>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@graph': [{ '@type': 'Person', name: soleMartAuthor.name, jobTitle: soleMartAuthor.title, url: soleMartAuthor.profileUrl, description: soleMartAuthor.bio }, { '@type': 'ProfilePage', mainEntity: { '@type': 'Person', name: soleMartAuthor.name, url: soleMartAuthor.profileUrl } }] }).replace(/</g, '\\u003c') }} />
     </main>

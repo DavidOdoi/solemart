@@ -34,7 +34,7 @@ export function BestGuidePostPage({ post, article, preview = false }: {
         <p className="sm-guide-kicker"><span aria-hidden="true" />The SoleMart shortlist</p>
         <h1>{post.title}</h1>
         <div className="sm-guide-byline">
-          <AuthorAttribution publishedAt={publishedAt} updatedAt={post.modifiedAt} />
+          <AuthorAttribution publishedAt={publishedAt} updatedAt={post.modifiedAt} imageUrl={post.authorProfile?.avatarUrl} />
           <span><Clock3 size={14} aria-hidden="true" />{getReadingMinutes(post.contentHtml || '')} min read</span>
         </div>
         {post.featuredImage && <figure className="sm-guide-featured"><Image src={post.featuredImage.src} alt={post.featuredImage.alt} width={post.featuredImage.width} height={post.featuredImage.height} priority sizes="(max-width: 900px) 100vw, 900px" />{post.featuredImage.caption && <figcaption>{post.featuredImage.caption}</figcaption>}</figure>}
@@ -46,7 +46,7 @@ export function BestGuidePostPage({ post, article, preview = false }: {
         </>}
         <div className="sm-guide-main">
           <div className="sm-guide-content" dangerouslySetInnerHTML={{ __html: article.html }} />
-          <AuthorBio publishedAt={publishedAt} updatedAt={post.modifiedAt} className="mt-12" />
+          <AuthorBio publishedAt={publishedAt} updatedAt={post.modifiedAt} imageUrl={post.authorProfile?.avatarUrl} className="mt-12" />
           <Link className="sm-more-guides" href="/blog">Explore more shoe guides <ArrowRight size={17} aria-hidden="true" /></Link>
         </div>
       </div>

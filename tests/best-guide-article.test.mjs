@@ -192,6 +192,19 @@ test('numbered buying instructions and ordinary paragraphs do not become extra p
   assert.match(article.html, /Measure both feet before ordering/)
 })
 
+test('numbered buying-advice subsections do not become extra product cards', () => {
+  const source = nativeCurling
+    .replace('<h2>How to choose curling shoes</h2>', '<h2>What to look for in curling shoes</h2><h2>1. Cushioning that feels comfortable</h2><p>Compare the underfoot feel.</p><h2>2. A stable base</h2><p>Check how secure the shoe feels.</p>')
+  const article = getBestGuideArticle(source, { title: curlingTitle })
+  assert.equal((article.html.match(/class="sm-pick"/g) || []).length, 2)
+  assert.ok((article.html.match(/class="sm-buying-advice"/g) || []).length >= 1)
+  assert.match(article.html, /Cushioning that feels comfortable/)
+  assert.match(article.html, /Compare the underfoot feel/)
+  const doc = parseDocument(article.html)
+  const pickText = byClass(doc, 'sm-pick').map(node => DomUtils.textContent(node)).join('\n')
+  assert.doesNotMatch(pickText, /Cushioning that feels comfortable|A stable base/)
+})
+
 test('automatic transformation remains safe and stable after repeated CMS sanitization', () => {
   const malicious = nativeCurling.replace('First documented benefit.', 'First documented benefit.<script>bad()</script><img src="x" onerror="bad()" />').replace('https://www.amazon.com/dp/EDITOR123?tag=existing-20', 'javascript:alert(1)')
   const first = getBestGuideArticle(sanitizeCmsArticleHtml(malicious), { title: curlingTitle })
