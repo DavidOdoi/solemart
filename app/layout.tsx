@@ -27,7 +27,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased">
         <SiteHeader />
-        {children}
+        <div className="site-template">{children}</div>
         <AffiliateDisclosure />
         <SiteFooter />
         {process.env.NODE_ENV === 'production' && <Analytics />}

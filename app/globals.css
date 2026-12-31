@@ -159,7 +159,12 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: Arial, Helvetica, sans-serif;
+    font-family: nyt-imperial, "Imperial Fallback Georgia", Georgia, serif;
+    font-size: 20px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 30px;
+    letter-spacing: normal;
     text-rendering: optimizeLegibility;
   }
   ::selection {
@@ -169,6 +174,56 @@
   a, button {
     -webkit-tap-highlight-color: transparent;
   }
+}
+
+.site-template {
+  color: #20231f;
+  background: #ffffff;
+}
+
+.site-template main {
+  color: #20231f;
+  background: #ffffff;
+}
+
+.site-template main :is(p, li, dd, dt) {
+  font-family: nyt-imperial, "Imperial Fallback Georgia", Georgia, serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 30px;
+  letter-spacing: normal;
+}
+
+.site-template main :is(h1, h2, h3, h4, h5, h6) {
+  color: #20231f;
+  font-family: nyt-imperial, "Imperial Fallback Georgia", Georgia, serif;
+  letter-spacing: normal;
+}
+
+.site-template main > header,
+.site-template main > article,
+.site-template main > section {
+  border-top-color: #dfe2dc;
+}
+
+.site-template main dl {
+  border-color: #dfe2dc;
+}
+
+.site-template main :is(table, [role="table"]) {
+  border-color: #dfe2dc;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.site-template main :is(details, summary) {
+  border-color: #dfe2dc;
+}
+
+.site-template main summary {
+  cursor: pointer;
+  font-weight: 700;
 }
 
 .category-nav-link {
