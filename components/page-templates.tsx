@@ -10,18 +10,130 @@ import { Breadcrumbs, CategoryLinks, ComparisonCard, FAQSection, GuideCard, Prod
 import { comparisons as allComparisons } from '@/data/comparisons'
 import { guides as allGuides } from '@/data/guides'
 import { products as allProducts } from '@/data/products'
-import { affiliateUrl } from '@/lib/content'
 import { ArticleContents } from '@/components/article-contents'
 import { getReadingMinutes } from '@/lib/article-details'
 import { getEditorialArticle } from '@/lib/editorial-article'
 import { EditorialArticleBody } from '@/components/editorial-article-body'
-import { ReviewGuideTemplate, SpecsTable } from '@/components/review-guide-template'
+import { ReviewGuideTemplate } from '@/components/review-guide-template'
 import { getBestGuideArticle } from '@/lib/best-guide-article'
 import { BestGuidePostPage } from '@/components/best-guide-post'
 import { SingleShoeReview } from '@/components/single-shoe-review'
 import { singleShoeReviewContentBySlug } from '@/data/single-shoe-reviews'
+import type { SingleShoeReviewContent } from '@/data/single-shoe-review'
 
 const pageClass = 'mx-auto max-w-7xl px-5 py-12 sm:py-16 lg:px-8'
+
+function fallbackReviewContent(product: Product): SingleShoeReviewContent {
+  const updatedAt = product.updatedAt || '2026-10-10'
+  const primarySpecs = product.specs.slice(0, 3)
+  const quickSpecs = product.specs.slice(3, 7)
+  const reviewBody = product.review.filter(Boolean)
+  const overview = product.shortReason || product.description
+  const alternatives = allProducts
+    .filter((item) => item.slug !== product.slug)
+    .slice(0, 3)
+    .map((item) => ({
+      brand: item.brand || 'SoleMart',
+      name: item.name,
+      cushioning: item.specs.find(({ label }) => /cushion/i.test(label))?.value || 'Check current specifications',
+      ride: item.bestFor,
+      considerFor: item.bestFor,
+      search: item.name,
+      reviewSlug: item.slug,
+      retailers: item.retailers || (item.affiliateUrl
+        ? [{ label: 'Check latest price', url: item.affiliateUrl }]
+        : [{ label: 'Check current availability', url: `/reviews/${item.slug}` }]),
+    }))
+  return {
+    title: `${product.name} Review: Fit, Performance & Buying Guide`,
+    description: product.description,
+    datePublished: updatedAt,
+    updatedAt,
+    disclosure: product.disclosure || 'SoleMart may earn a commission from qualifying purchases. Product details and availability should be confirmed with the retailer.',
+    ctaDisclosure: 'Prices and availability may change. Check the seller, size, color, fit, and return policy before ordering.',
+    overview,
+    stats: primarySpecs.map(({ label, value }) => ({ value, label })),
+    quickSpecs: quickSpecs.length
+      ? quickSpecs
+      : [
+          { label: 'Best for', value: product.bestFor },
+          { label: 'Category', value: product.category || 'Footwear' },
+          { label: 'Availability', value: 'Check current retailer listing' },
+        ],
+    highlights: [
+      { label: 'Fit', summary: 'Check the fit', detail: 'Compare size, width, and toe room during a try-on.', href: '#fit-and-sizing' },
+      { label: 'Comfort', summary: 'Compare comfort', detail: 'Consider cushioning, support, and how the shoe suits your routine.', href: '#comfort-and-cushioning' },
+      { label: 'Ride', summary: 'Match your use', detail: 'Choose based on the activities and conditions you expect to use it for.', href: '#performance' },
+    ],
+    verdict: reviewBody.join(' ') || product.description,
+    pros: product.pros,
+    cons: product.cons,
+    construction: reviewBody.length ? reviewBody : [product.description],
+    quote: product.shortReason,
+    specificationNote: 'Confirm current model details, sizing, materials, and availability with the retailer.',
+    sections: [
+      {
+        id: 'fit-and-sizing',
+        title: 'Fit and sizing',
+        paragraphs: [
+          'Fit is personal, so compare the shoe’s shape with your foot and usual socks. Confirm whether the brand offers multiple widths and check the retailer’s return policy before ordering.',
+          'If you are changing sizes or trying a new model, allow enough room for comfortable toe movement and check that the heel remains secure during a normal walk.',
+        ],
+      },
+      {
+        id: 'comfort-and-cushioning',
+        title: 'Comfort and cushioning',
+        paragraphs: [
+          'Assess cushioning in the context of your usual activity rather than by softness alone. Consider pressure at the heel and forefoot, flexibility, and whether the support feels appropriate for your routine.',
+          'Comfort can vary with foot shape, socks, and use, so try the shoe under the conditions in which you plan to wear it.',
+        ],
+      },
+      {
+        id: 'performance',
+        title: 'Performance and everyday use',
+        paragraphs: [
+          product.shortReason || product.description,
+          'Check the current product listing for the exact model’s materials, care instructions, and intended use before making a purchase.',
+        ],
+      },
+      {
+        id: 'who-should-buy',
+        title: 'Who should consider it',
+        paragraphs: [product.bestFor],
+        bullets: product.pros,
+      },
+      {
+        id: 'who-should-avoid',
+        title: 'Who should keep comparing',
+        paragraphs: ['Consider another option if the available fit, support, or current specifications do not match your needs.'],
+        bullets: product.cons,
+      },
+    ],
+    inDepthIntro: 'A closer look at fit, comfort, construction, and the details to confirm before buying.',
+    researchNote: 'This is an editorial product profile based on the information available for the listed model. Confirm current specifications, fit, and availability with the manufacturer or retailer, and use a try-on when possible.',
+    sources: [
+      { label: 'Check current product details', url: product.affiliateUrl || `/reviews/${product.slug}` },
+    ],
+    alternativesIntro: 'Compare similar footwear profiles and confirm the current model details, fit, and availability before choosing.',
+    alternatives,
+    faqs: [
+      {
+        question: `Is the ${product.name} true to size?`,
+        answer: 'Sizing varies by model and wearer. Check the brand’s current size guidance, compare your usual shoe size, and use a retailer return policy that allows a fit check.',
+      },
+      {
+        question: `What is the ${product.name} best for?`,
+        answer: product.bestFor,
+      },
+      {
+        question: 'Should I confirm the current model details?',
+        answer: 'Yes. Model features, materials, sizing, availability, and price can change. Confirm the exact model and details with the manufacturer or retailer before ordering.',
+      },
+    ],
+    closingTitle: 'A clearer way to compare before you buy.',
+    closing: `Use the ${product.name} profile as a starting point, then confirm fit, current specifications, and availability for the exact model you are considering.`,
+  }
+}
 
 export function CategoryPage({ category }: { category: Category }) {
   const relatedGuides = category.guideSlugs.map((slug) => allGuides.find((guide) => guide.slug === slug)).filter((guide): guide is Guide => Boolean(guide))
@@ -62,31 +174,7 @@ export function ReviewPage({ product }: { product: Product }) {
   const singleShoeReview = singleShoeReviewContentBySlug[product.slug]
   if (singleShoeReview) return <SingleShoeReview product={product} review={singleShoeReview} />
 
-  const author = product.author || 'SOLEMART Editorial Team'
-  const reviewedBy = product.reviewedBy || 'Footwear Research Desk'
-  const updatedAt = product.updatedAt || '2026-10-10'
-  const disclosure = product.disclosure || 'As an Amazon Associate, SOLEMART may earn from qualifying purchases. Our recommendations are independently researched.'
-  return (
-    <main id="top" className={pageClass}>
-      <Breadcrumbs items={[{ label: 'Reviews', href: '/' }, { label: product.name }]} />
-      <article className="mx-auto max-w-5xl">
-        <header className="grid gap-8 md:grid-cols-2 md:items-center">
-          <div><p className="text-xs font-bold tracking-[0.18em] text-[#e86d35]">SHOE REVIEW</p><h1 className="mt-4 font-sans text-4xl font-black leading-tight tracking-[-0.04em] sm:text-6xl">{product.name} Review</h1><p className="mt-5 font-serif text-lg leading-8 text-[#4f4e49]">{product.description}</p><p className="mt-4 text-sm font-semibold text-[#e86d35]">Best for: {product.bestFor}</p><div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-[#68675f]"><span>By <strong className="text-[#161616]">{author}</strong></span><span>Reviewed by <strong className="text-[#161616]">{reviewedBy}</strong></span><time dateTime={updatedAt}>Updated <strong className="text-[#161616]">{new Date(`${updatedAt}T12:00:00`).toLocaleDateString('en', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })}</strong></time></div><a href={product.affiliateUrl || affiliateUrl} target="_blank" rel="sponsored nofollow noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#e86d35] px-5 py-3 text-sm font-bold text-white hover:bg-[#d95d28]">Check Price on Amazon <ArrowRight aria-hidden="true" className="size-4" /></a><p className="mt-3 max-w-lg border-l-2 border-[#d9d8d2] pl-3 text-xs leading-5 text-[#68675f]">{disclosure}</p></div>
-          <div className="overflow-hidden rounded-3xl bg-[#f0eee9]"><Image src={product.image} alt={product.imageAlt} width={900} height={900} sizes="(max-width: 768px) 100vw, 50vw" className="aspect-square w-full object-cover mix-blend-multiply" /></div>
-        </header>
-        <nav aria-label="Review contents" className="sticky top-[112px] z-30 -mx-5 mt-10 overflow-x-auto border-y border-[#e5e4df] bg-[#fafaf8]/95 px-5 backdrop-blur md:top-[76px] lg:mx-0 lg:rounded-xl lg:border"><ul className="flex w-max gap-6 py-3 text-sm font-semibold"><li><a href="#review-notes" className="hover:text-[#e86d35]">Full Review</a></li><li><a href="#pros-cons" className="hover:text-[#e86d35]">Pros & Cons</a></li><li><a href="#specs" className="hover:text-[#e86d35]">Specs</a></li><li><a href="#related-guides" className="hover:text-[#e86d35]">Related Guides</a></li></ul></nav>
-        <div className="mt-10 grid gap-8 md:grid-cols-2">
-        <section id="pros-cons" className="scroll-mt-36 rounded-2xl border border-[#e5e4df] bg-white p-6"><h2 className="font-sans text-2xl font-black">Pros & cons</h2><p className="mt-2 text-sm leading-5 text-[#77766f]">Sample comparison points, not hands-on test results.</p><h3 className="mt-4 text-sm font-black uppercase tracking-[0.12em] text-[#46705e]">Pros</h3><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-[#68675f]">{product.pros.map((pro) => <li key={pro}>{pro}</li>)}</ul><h3 className="mt-5 text-sm font-black uppercase tracking-[0.12em] text-[#b64c1e]">Cons</h3><ul className="mt-2 list-disc space-y-2 pl-5 text-sm leading-6 text-[#68675f]">{product.cons.map((con) => <li key={con}>{con}</li>)}</ul></section>
-          <section id="specs" className="scroll-mt-36 rounded-2xl border border-[#e5e4df] bg-white p-6"><h2 className="mb-4 font-sans text-2xl font-black">Key specs</h2><SpecsTable specs={product.specs} /></section>
-        </div>
-        <section id="review-notes" className="mt-12 scroll-mt-36"><h2 className="font-serif text-3xl">Our review notes</h2><div className="mt-4 space-y-4 text-sm leading-7 text-[#68675f]">{product.review.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}</div><p className="mt-4 text-sm leading-5 text-[#77766f]">This is a sample review profile, not a report of hands-on testing. We do not publish product ratings or review counts without supporting data.</p></section>
-        <div id="related-guides" className="scroll-mt-36"><RelatedGuides slugs={allGuides.filter((guide) => guide.productSlugs.includes(product.slug)).map((guide) => guide.slug)} /></div>
-      </article>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Article', headline: `${product.name} Review`, description: product.metaDescription || product.description, dateModified: updatedAt, author: { '@type': 'Organization', name: author }, publisher: { '@type': 'Organization', name: 'SOLEMART' } }).replace(/</g, '\\u003c') }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: product.name, image: product.image, description: product.description, review: { '@type': 'Review', author: { '@type': 'Organization', name: author }, reviewBody: product.review.join(' ') } }).replace(/</g, '\\u003c') }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: 'https://solemart.com/' }, { '@type': 'ListItem', position: 2, name: 'Reviews', item: 'https://solemart.com/reviews' }, { '@type': 'ListItem', position: 3, name: product.name }] }).replace(/</g, '\\u003c') }} />
-    </main>
-  )
+  return <SingleShoeReview product={product} review={fallbackReviewContent(product)} />
 }
 
 export function ComparisonPage({ comparison }: { comparison: Comparison }) {
