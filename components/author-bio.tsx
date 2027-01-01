@@ -2,6 +2,16 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { soleMartAuthor } from '@/lib/author'
 
+function InstagramIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
 type AuthorBioProps = {
   variant?: 'compact' | 'full'
   publishedAt?: string
@@ -70,7 +80,7 @@ export function AuthorBio({ publishedAt, updatedAt, imageUrl, className = '' }: 
             {updated && updated !== published && <>Updated <time dateTime={updatedAt}>{updated}</time></>}
           </p>}
           <Link href="/author/david-odoi" className="mt-5 inline-flex min-h-11 items-center font-bold underline decoration-[#46705e]/40 underline-offset-4 hover:text-[#46705e]">View David Odoi’s author profile</Link>
-          <a href={soleMartAuthor.instagramUrl} target="_blank" rel="me noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center font-bold underline decoration-[#46705e]/40 underline-offset-4 hover:text-[#46705e]">Instagram</a>
+          <a href={soleMartAuthor.instagramUrl} target="_blank" rel="me noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 font-bold underline decoration-[#46705e]/40 underline-offset-4 hover:text-[#46705e]"><InstagramIcon className="size-5" />Instagram</a>
         </div>
       </div>
     </section>
