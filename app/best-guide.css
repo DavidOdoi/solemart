@@ -72,8 +72,8 @@
 .sm-pick { padding: 28px; border: 1px solid var(--sm-line); border-top: 3px solid var(--sm-rust); border-radius: 12px; }
 .sm-pick-label { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; color: var(--sm-rust); font-size: 11px; font-weight: 800; letter-spacing: .065em; text-transform: uppercase; }
 .sm-pick-label strong { display: grid; place-items: center; min-width: 34px; height: 30px; border-radius: 5px; background: var(--sm-ink); color: white; font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
-.sm-pick-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr); gap: 26px; margin-top: 24px; }
-.sm-pick-visual { position: sticky; top: 155px; align-self: start; min-width: 0; }
+.sm-pick-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 24px; }
+.sm-pick-visual { position: static; min-width: 0; }
 .sm-product-image img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: #f2efe9; }
 .sm-product-image figcaption { margin-top: 10px; color: var(--sm-muted); font-size: 11px; text-align: center; }
 .sm-pick-content { min-width: 0; color: #565149; font-size: var(--sm-body-size); line-height: 1.8; }
@@ -109,7 +109,6 @@
 @media (max-width: 1100px) {
   .sm-guide-layout { grid-template-columns: 160px minmax(0, 1fr); gap: 26px; }
   .sm-pick { padding: 24px; }
-  .sm-pick-layout { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; }
   .sm-pros-cons { grid-template-columns: 1fr; }
 }
 @media (max-width: 900px) {
