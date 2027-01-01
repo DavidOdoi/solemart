@@ -83,10 +83,14 @@
 .sm-pros, .sm-cons { padding: 16px; border-radius: 7px; }
 .sm-pros { background: #f1f5ef; }
 .sm-cons { background: #faf1eb; }
-.sm-pros-cons h3 { margin: 0 0 12px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+.sm-pros-cons h3 { margin: 0 0 12px; font-size: 18px; font-weight: 800; letter-spacing: normal; text-transform: none; }
 .sm-pros h3 { color: #3e5c3c; }
 .sm-cons h3 { color: #9d4526; }
-.sm-pros-cons ul { padding-left: 14px; list-style-type: disc; font-size: var(--sm-body-size); line-height: 1.7; }
+.sm-pros-cons ul { padding-left: 0; list-style: none; font-size: var(--sm-body-size); line-height: 1.7; }
+.sm-pros-cons li { position: relative; padding-left: 26px; }
+.sm-pros-cons li::before { position: absolute; left: 0; top: 0; font-size: 20px; font-weight: 800; line-height: 1.35; }
+.sm-pros li::before { content: '✓'; color: #2563eb; }
+.sm-cons li::before { content: '✕'; color: #dc2626; }
 .sm-pros-cons li + li { margin-top: 9px; }
 .sm-guide-content .wp-block-button__link { display: inline-flex; justify-content: space-between; align-items: center; gap: 24px; min-width: 210px; min-height: 48px; padding: 12px 20px; border-radius: 6px; background: var(--sm-ink); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.5; text-decoration: none; transition: background .15s; }
 .sm-guide-content .wp-block-button__link:hover { background: var(--sm-rust); }
