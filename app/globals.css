@@ -403,6 +403,30 @@
 .wordpress-content img { max-width: 100%; height: auto; }
 .editorial-quick-answer img:is([src="/placeholder.svg"], [src="https://thesolemart.com/placeholder.svg"]) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .75rem; }
 .wordpress-content figure { max-width: 100%; }
+.wordpress-content .wp-block-buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.wordpress-content .wp-block-button { display: inline-flex; }
+.wordpress-content .wp-block-button__link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: .75rem 1.25rem;
+  border: 1px solid #161616;
+  border-radius: .5rem;
+  background: #161616;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.wordpress-content .wp-block-button__link:hover {
+  border-color: #e86d35;
+  background: #e86d35;
+  color: #fff;
+}
 .wordpress-content figcaption { font-size: .875rem; color: #68675f; }
 .wordpress-content pre { max-width: 100%; overflow-x: auto; padding: 1rem; background: #f3f2ee; }
 .wordpress-content table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; }

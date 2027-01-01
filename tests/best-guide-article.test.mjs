@@ -238,10 +238,10 @@ test('the seven-pick WordPress body survives upstream sanitization and preserves
 test('native product buttons preserve exact Amazon URLs and affiliate/security attributes', () => {
   const source = '<div class="solemart-best-guide"><div class="wp-block-buttons"><div class="wp-block-button"><a class="wp-block-button__link wp-element-button arbitrary-class" href="https://www.amazon.com/dp/EXAMPLE123?tag=provided-20" style="position:fixed" onclick="bad()">Buy on Amazon</a></div></div></div>'
   const html = getBestGuideArticle(source).html
-  assert.match(html, /class="wp-block-button__link"/)
+  assert.match(html, /class="wp-block-button__link wp-element-button"/)
   assert.match(html, /href="https:\/\/www.amazon.com\/dp\/EXAMPLE123\?tag=provided-20"/)
   assert.match(html, /target="_blank" rel="sponsored nofollow noopener noreferrer"/)
-  assert.doesNotMatch(html, /wp-element-button|arbitrary-class|onclick|style=/)
+  assert.doesNotMatch(html, /arbitrary-class|onclick|style=/)
   const unsafe = getBestGuideArticle(source.replace('https://www.amazon.com/dp/EXAMPLE123?tag=provided-20', 'javascript:alert(1)')).html
   assert.doesNotMatch(unsafe, /href=|class="wp-block-button__link"/)
 })
