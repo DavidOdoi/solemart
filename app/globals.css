@@ -405,6 +405,17 @@
 .wordpress-content figure { max-width: 100%; }
 .wordpress-content .wp-block-buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
 .wordpress-content .wp-block-button { display: inline-flex; }
+.wordpress-content .wp-block-columns,
+.wordpress-content .wp-block-group.is-layout-flex {
+  display: flex;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+.wordpress-content .wp-block-columns { flex-wrap: wrap; }
+.wordpress-content .wp-block-column { flex: 1 1 0; min-width: 0; }
+.wordpress-content .wp-block-column > :first-child { margin-top: 0; }
+.wordpress-content .wp-block-group.is-layout-flex { flex-wrap: wrap; }
+.wordpress-content .wp-block-group.is-layout-flex > * { flex: 0 1 auto; }
 .wordpress-content .wp-block-button__link {
   display: inline-flex;
   min-height: 44px;

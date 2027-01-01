@@ -71,6 +71,14 @@ test('the native article sanitizer retains safe headings/images while applying t
  assert.doesNotMatch(html,/onerror/)
 })
 
+test('native WordPress containers preserve column and flex layout hooks',()=>{
+ const html=sanitizeCmsArticleHtml('<div class="wp-block-columns"><div class="wp-block-column"><p>First</p></div><div class="wp-block-column"><p>Second</p></div></div><div class="wp-block-group is-layout-flex"><p>Left</p><p>Right</p></div>')
+ assert.match(html,/class="wp-block-columns"/)
+ assert.equal((html.match(/class="wp-block-column"/g)||[]).length,2)
+ assert.match(html,/class="wp-block-group is-layout-flex"/)
+ assert.doesNotMatch(html,/style=|onclick/)
+})
+
 test('the guide mapper preserves HTML in all requested fields and plain representations for existing consumers',()=>{
  const source='<p>Read <a href="/blog/fit">our fit guide</a> and <strong>compare</strong> options.</p><p>Second paragraph.</p>'
  const input={intro:source,advice:'<ul><li>Check <a href="https://example.com/source">the source</a>.</li></ul>',finalVerdict:source,
