@@ -6,7 +6,7 @@ import { normalizeRankMathFaq } from './rank-math-faq.ts'
 
 const siteHosts = new Set(['thesolemart.com', 'www.thesolemart.com'])
 const fieldTags = ['p', 'br', 'strong', 'b', 'em', 'i', 'ul', 'ol', 'li', 'a']
-const articleTags = [...fieldTags, 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 's', 'del', 'u', 'blockquote', 'pre', 'code', 'hr', 'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'figure', 'figcaption', 'img', 'sup', 'sub', 'dl', 'dt', 'dd', 'span', 'div']
+const articleTags = [...fieldTags, 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 's', 'del', 'u', 'blockquote', 'pre', 'code', 'hr', 'table', 'caption', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'figure', 'figcaption', 'img', 'sup', 'sub', 'dl', 'dt', 'dd', 'span', 'div', 'iframe']
 
 function links(retailerUrls: string[], article = false) {
   const retailers = new Set(['amazon.com', 'amzn.to'])
@@ -16,6 +16,7 @@ function links(retailerUrls: string[], article = false) {
       if (url.protocol === 'https:' && !url.username && !url.password && !siteHosts.has(url.hostname)) retailers.add(url.hostname.replace(/^www\./, ''))
     } catch { /* Invalid structured URLs must not influence editorial links. */ }
   }
+
   return (tagName: string, attributes: Record<string, string>): { tagName: string; attribs: Record<string, string> } => {
     const href = (attributes.href || '').trim()
     const title: Record<string, string> = attributes.title ? { title: attributes.title } : {}
@@ -37,6 +38,31 @@ function links(retailerUrls: string[], article = false) {
   }
 }
 
+function youtubeEmbed(tagName: string, attributes: Record<string, string>) {
+  const src = (attributes.src || '').trim()
+  try {
+    const url = new URL(src)
+    if (url.protocol !== 'https:' || url.username || url.password) return { tagName, attribs: {} }
+    const youtubeHosts = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtube-nocookie.com', 'www.youtube-nocookie.com'])
+    if (!youtubeHosts.has(url.hostname) || !/^\/embed\/[\w-]+$/i.test(url.pathname)) return { tagName: 'span', attribs: {} }
+    return {
+      tagName,
+      attribs: {
+        src: url.href,
+        ...(attributes.title ? { title: attributes.title } : {}),
+        width: '560',
+        height: '315',
+        loading: 'lazy',
+        allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+        allowfullscreen: '',
+        referrerpolicy: 'strict-origin-when-cross-origin',
+      },
+    }
+  } catch {
+    return { tagName: 'span', attribs: {} }
+  }
+}
+
 function clean(value: string, article: boolean, retailerUrls: string[]) {
   return sanitizeHtml(article ? normalizeRankMathFaq(value) : value, {
     allowedTags: article ? articleTags : fieldTags,
@@ -46,6 +72,7 @@ function clean(value: string, article: boolean, retailerUrls: string[]) {
         div: ['class'], p: ['class'], figure: ['class'],
         h2: ['id'], h3: ['id'],
         img: ['src', 'alt', 'width', 'height', 'loading', 'decoding'],
+        iframe: ['src', 'title', 'width', 'height', 'loading', 'allow', 'allowfullscreen', 'referrerpolicy'],
         th: ['scope', 'colspan', 'rowspan'], td: ['colspan', 'rowspan'],
       } : {}),
       ol: ['start', 'reversed'],
@@ -55,7 +82,7 @@ function clean(value: string, article: boolean, retailerUrls: string[]) {
     allowedClasses: article ? {
       div: ['solemart-best-guide', 'sm-auto-guide', 'sm-guide-intro', 'sm-quick-answer', 'sm-quick-picks', 'sm-method', 'sm-pick', 'sm-pick-layout', 'sm-pick-visual', 'sm-pick-content', 'sm-pros-cons', 'sm-pros', 'sm-cons', 'sm-buying-advice', 'sm-faq', 'sm-verdict', 'wp-block-group', 'wp-block-group__inner-container', 'wp-block-columns', 'wp-block-column', 'is-layout-flex', 'is-layout-constrained', 'wp-block-buttons', 'wp-block-button'],
       p: ['sm-eyebrow', 'sm-pick-label', 'sm-pick-lede', 'sm-cta-note', 'sm-disclosure'],
-      figure: ['sm-product-image'],
+      figure: ['sm-product-image', 'wp-block-embed', 'wp-block-embed-youtube', 'is-type-video', 'is-provider-youtube', 'wp-has-aspect-ratio', 'wp-embed-aspect-16-9'],
       a: ['wp-block-button__link', 'wp-element-button'],
     } : {},
     allowedSchemes: ['https', 'http', 'mailto'],
@@ -64,6 +91,7 @@ function clean(value: string, article: boolean, retailerUrls: string[]) {
     transformTags: {
       ...(article ? { h1: 'h2' } : { h1: 'p', h2: 'p', h3: 'p', h4: 'p', h5: 'p', h6: 'p' }),
       a: links(retailerUrls, article),
+      ...(article ? { iframe: youtubeEmbed } : {}),
       ...(article ? { img: (tagName: string, attributes: Record<string, string>) => ({ tagName, attribs: { ...attributes, loading: 'lazy', decoding: 'async' } }) } : {}),
     },
   })

@@ -79,6 +79,16 @@ test('native WordPress containers preserve column and flex layout hooks',()=>{
  assert.doesNotMatch(html,/style=|onclick/)
 })
 
+test('native YouTube embeds remain responsive while other iframe sources are removed',()=>{
+ const html=sanitizeCmsArticleHtml('<figure class="wp-block-embed is-type-video is-provider-youtube wp-has-aspect-ratio wp-embed-aspect-16-9"><iframe src="https://www.youtube.com/embed/EXAMPLE123" title="Shoe video" allowfullscreen></iframe></figure>')
+ assert.match(html,/class="wp-block-embed is-type-video is-provider-youtube wp-has-aspect-ratio wp-embed-aspect-16-9"/)
+ assert.match(html,/src="https:\/\/www\.youtube\.com\/embed\/EXAMPLE123"/)
+ assert.match(html,/title="Shoe video"/)
+ assert.match(html,/loading="lazy" allow="accelerometer;/)
+ const unsafe=sanitizeCmsArticleHtml('<iframe src="https://evil.test/video"></iframe>')
+ assert.doesNotMatch(unsafe,/iframe|evil\.test/)
+})
+
 test('the guide mapper preserves HTML in all requested fields and plain representations for existing consumers',()=>{
  const source='<p>Read <a href="/blog/fit">our fit guide</a> and <strong>compare</strong> options.</p><p>Second paragraph.</p>'
  const input={intro:source,advice:'<ul><li>Check <a href="https://example.com/source">the source</a>.</li></ul>',finalVerdict:source,
